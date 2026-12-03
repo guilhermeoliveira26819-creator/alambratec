@@ -3150,9 +3150,14 @@ function calcValorColabDias(colab, diasObj){
   return total;
 }
 
+// Diária especial da fábrica: só vale quando o dia foi marcado com "Diária especial" no ponto.
+// Registros antigos (antes desta opção existir) não têm o campo e continuam com a diária de fábrica.
+function pontoEspecial(p){ return !p || p.especial !== false; }
+
 // Helper: calcula valor de UM DIA considerando o tipo (obra/fabrica/dividido)
 // Usado pra exibir composição na folha
-function calcValorDia(colab, data, tipo, qtd){
+// especial === false → o dia na fábrica paga a diária normal (sem a diária especial de fábrica)
+function calcValorDia(colab, data, tipo, qtd, especial){
   if(!colab) return 0;
   colab = colabNaData(colab, data);
   if(colab.tipo !== 'diaria'){
@@ -3162,7 +3167,7 @@ function calcValorDia(colab, data, tipo, qtd){
   var diaSemana = new Date(data+'T00:00:00').getDay();
   var ehSabado = diaSemana === 6;
   var vSab = Number(colab.valorSabado) || 0;
-  var vFab = Number(colab.valorFabrica) || 0;
+  var vFab = especial === false ? 0 : (Number(colab.valorFabrica) || 0);
   var vNormal = Number(colab.valor) || 0;
 
   if(tipo === 'obra'){
@@ -5031,8 +5036,9 @@ function rFolha(){
       var ehSabado = diaSemana === 6;
       var cv = colabNaData(colab, p.data);
 
-      // Valor da fábrica
-      var vFab = Number(cv.valorFabrica) || 0;
+      // Valor da fábrica (diária especial só se marcada no ponto)
+      var espFab = pontoEspecial(p);
+      var vFab = espFab ? (Number(cv.valorFabrica) || 0) : 0;
       var vNormal = Number(cv.valor) || 0;
       var valorFab = 0;
       if(cv.tipo === 'diaria'){
@@ -5052,7 +5058,8 @@ function rFolha(){
         data: p.data,
         tipo: p.tipo,
         obraId: '',
-        obraNome: p.tipo === 'dividido' ? '½ Fábrica (½ obra também)' : 'Fábrica',
+        obraNome: (p.tipo === 'dividido' ? '½ Fábrica (½ obra também)' : 'Fábrica') + (espFab && Number(cv.valorFabrica) > 0 ? ' · diária especial' : ''),
+        especial: espFab,
         qtd: qtdFab,
         valor: valorFab,
         ehSabado: ehSabado,
@@ -6505,7 +6512,7 @@ function rPonto(){
     var regs = db.ponto.filter(function(p){return p.data === data;});
     pontoAtual = {};
     regs.forEach(function(r){
-      pontoAtual[r.colabId] = {tipo:r.tipo, obraId:r.obraId||'', dia:r.dia||1};
+      pontoAtual[r.colabId] = {tipo:r.tipo, obraId:r.obraId||'', dia:r.dia||1, especial:pontoEspecial(r)};
     });
     rPonto._lastData = data;
   }
@@ -6528,7 +6535,9 @@ function rPonto(){
     var cor = c.cor || '#3B82F6';
     var diaria = c.tipo==='diaria' ? Number(c.valor)||0 : (Number(c.valor)||0)/22;
     var diariaSab = Number(c.valorSabado) || 0;
-    var diariaFab = Number(c.valorFabrica) || 0;
+    var diariaFabCad = Number(c.valorFabrica) || 0;
+    var especialOn = p.especial === true;
+    var diariaFab = especialOn ? diariaFabCad : 0;
     var dia = p.dia || 1;
 
     // Cálculo da estimativa de custo (será sobrescrito quando o tipo for definido)
@@ -6558,7 +6567,7 @@ function rPonto(){
           '<div style="font-weight:600;font-size:13px">'+c.nome+'</div>'+
           '<div style="font-size:10.5px;color:var(--text3)">R$ '+diaria.toFixed(2).replace('.',',')+'/dia'+
             (ehSabado && diariaSab>0 ? ' · sáb R$ '+diariaSab.toFixed(2).replace('.',',') : '')+
-            (diariaFab>0 ? ' · fáb R$ '+diariaFab.toFixed(2).replace('.',',') : '')+
+            (diariaFabCad>0 ? ' · especial fáb R$ '+diariaFabCad.toFixed(2).replace('.',',') : '')+
           '</div>'+
         '</div>'+
         '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
@@ -6589,6 +6598,7 @@ function rPonto(){
       html += '<label style="font-size:11px;color:var(--text3);margin-left:8px">Período:</label>'+
         '<button class="btn '+(dia===1?'bp':'bg2b')+' bsm" onclick="setPontoDia(\''+c.id+'\',1)">Dia completo</button>'+
         '<button class="btn '+(dia===0.5?'bp':'bg2b')+' bsm" onclick="setPontoDia(\''+c.id+'\',0.5)">◐ Meia diária</button>'+
+        (p.tipo === 'fabrica' && c.tipo === 'diaria' && diariaFabCad > 0 ? '<button class="btn '+(especialOn?'bp':'bg2b')+' bsm" onclick="setPontoEspecial(\''+c.id+'\')" title="Marque quando a função exercida na fábrica dá direito à diária especial'+(diariaFabCad>0?' (R$ '+diariaFabCad.toFixed(2).replace('.',',')+')':'')+'. Sem marcar, vale a diária normal.">'+(especialOn?'☑':'☐')+' ⭐ Diária especial'+(diariaFabCad>0?' (R$ '+diariaFabCad.toFixed(2).replace('.',',')+')':'')+'</button>' : '')+
         '<span style="margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:600">'+fmt(custoEstim)+'</span>';
       html += '</div>';
     } else if(p.tipo === 'dividido'){
@@ -6609,6 +6619,7 @@ function rPonto(){
         '</div>'+
         '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:11.5px;color:var(--text3)">'+
           '🏭 ½ Fábrica (automático — gerará modal de produção)'+
+          (c.tipo === 'diaria' && diariaFabCad > 0 ? '<button class="btn '+(especialOn?'bp':'bg2b')+' bsm" onclick="setPontoEspecial(\''+c.id+'\')" title="Marque quando a função exercida na fábrica dá direito à diária especial'+(diariaFabCad>0?' (R$ '+diariaFabCad.toFixed(2).replace('.',',')+')':'')+'. Sem marcar, vale a diária normal.">'+(especialOn?'☑':'☐')+' ⭐ Diária especial'+(diariaFabCad>0?' (R$ '+diariaFabCad.toFixed(2).replace('.',',')+')':'')+'</button>' : '')+
           '<span style="margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:600">'+fmt(custoEstim)+'</span>'+
         '</div>'+
       '</div>';
@@ -6631,6 +6642,18 @@ function setPontoTipo(colabId, tipo){
   } else {
     if(!pontoAtual[colabId].dia) pontoAtual[colabId].dia = 1;
   }
+  // Diária especial começa desmarcada; só vale para fábrica/dividido
+  if(tipo === 'fabrica' || tipo === 'dividido'){
+    if(pontoAtual[colabId].especial === undefined) pontoAtual[colabId].especial = false;
+  } else {
+    delete pontoAtual[colabId].especial;
+  }
+  rPonto();
+}
+
+function setPontoEspecial(colabId){
+  if(!pontoAtual[colabId]) return;
+  pontoAtual[colabId].especial = !(pontoAtual[colabId].especial === true);
   rPonto();
 }
 
@@ -6676,11 +6699,11 @@ function confirmarPonto(){
     var c = db.colabs.find(function(x){return x.id===cid;});
     if(!c) return;
     if(p.tipo === 'fabrica'){
-      naFabrica.push({colab:c, dia:p.dia||1, valor: calcValorDia(c, data, 'fabrica', p.dia||1)});
+      naFabrica.push({colab:c, dia:p.dia||1, valor: calcValorDia(c, data, 'fabrica', p.dia||1, p.especial === true)});
     } else if(p.tipo === 'dividido'){
       // Metade na fábrica: paga proporcional do valor fábrica
       var cvd = colabNaData(c, data);
-      var vFab = Number(cvd.valorFabrica) || Number(cvd.valor) || 0;
+      var vFab = (p.especial === true ? Number(cvd.valorFabrica) : 0) || Number(cvd.valor) || 0;
       naFabrica.push({colab:c, dia:0.5, valor: vFab * 0.5});
     }
   });
@@ -6724,6 +6747,7 @@ function salvarPontoNoFirestore(data, callback){
       obraId: p.obraId || '',
       dia: p.dia || (p.tipo === 'falta' ? 0 : 1)
     };
+    if(p.tipo === 'fabrica' || p.tipo === 'dividido') rec.especial = p.especial === true;
     fsSet('ponto', rec.id, rec);
     checkDone();
   });
@@ -14765,11 +14789,16 @@ var igTimeSub = 'plano';
   A.modelosArte = function(){
     return copia((artesCfg().prompts||[]).map(function(p){ return {id:p.id, nome:p.nome, ativo:p.ativo!==false, layout:p.layout||'nenhum', peca:p.peca||p.layout||'', formato:p.formato||'imagem', fundo:p.fundo||'', categorias:p.categorias||[], dias:p.dias||[], hora:p.hora||''}; }));
   };
-  A.usoArtes = function(){ var c=artesCfg(), u=artesUso(); return {usadasNoMes:u.imagens||0, limiteMes:Number(c.limiteMes)||40, rodadaAutomatica:!!c.ativo, rodada:c.rodada}; };
+  // PAUSA (pedido do Guilherme, 03/12/2026): os agentes não pedem mais artes ao robô sozinhos.
+  // As artes só são geradas quando o Guilherme clica em "Gerar agora" ou "Gerar nova arte" no dashboard.
+  // Para liberar de novo, troque ARTES_AGENTES_PAUSADO para false.
+  var ARTES_AGENTES_PAUSADO = true;
+  A.usoArtes = function(){ var c=artesCfg(), u=artesUso(); return {usadasNoMes:u.imagens||0, limiteMes:Number(c.limiteMes)||40, rodadaAutomatica:!!c.ativo, rodada:c.rodada, pedidosDosAgentesPausados:ARTES_AGENTES_PAUSADO}; };
   var PEDIDOS={};
   // Pede uma arte ao robô (OpenAI + layout da marca). Entra como "Aguardando aprovação".
   // o = {agente, modelo:'pro_bomdia'|..., quando:ISO, texto?, extra?, legenda?, obs?, fotos?:[bancoIds até 3], semFoto?, formato?:'imagem'|'story'}
   A.pedirArteIA = function(o){
+    if(ARTES_AGENTES_PAUSADO) return Promise.reject(new Error('Geração automática de artes PAUSADA pelo Guilherme. Não peça artes; sugira o tema no plano e ele gera manualmente quando quiser.'));
     if(!A.pronto()) return Promise.reject(new Error('Dashboard não está pronto.'));
     o=o||{};
     if(!o.agente || !o.quando || isNaN(Date.parse(o.quando))) return Promise.reject(new Error('agente e quando (data ISO) são obrigatórios'));
