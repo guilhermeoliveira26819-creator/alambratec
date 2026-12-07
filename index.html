@@ -3169,6 +3169,21 @@ function qtdTxt(q){
   return (Math.round(q*10)/10).toString().replace('.',',');
 }
 
+// Motivo de não ter trabalhado (ponto tipo 'falta'). Registros antigos sem motivo = Faltou.
+var MOTIVOS_AUSENCIA = [
+  {k:'falta',   ic:'🚫', txt:'Faltou'},
+  {k:'chuva',   ic:'🌧️', txt:'Choveu'},
+  {k:'feriado', ic:'🎉', txt:'Feriado'},
+  {k:'ferias',  ic:'🏖️', txt:'Férias'}
+];
+function motivoInfo(k){ return MOTIVOS_AUSENCIA.filter(function(m){ return m.k===k; })[0] || MOTIVOS_AUSENCIA[0]; }
+// Resumo das ausências da folha: "2 falta(s) · 1 dia(s) de chuva · 1 feriado(s)"
+function resumoAusencias(detalhes){
+  var n = {}; (detalhes||[]).forEach(function(d){ if(d.fonte==='falta'){ var k=d.motivo||'falta'; n[k]=(n[k]||0)+1; } });
+  var nomes = {falta:'falta(s)', chuva:'dia(s) de chuva', feriado:'feriado(s)', ferias:'dia(s) de férias'};
+  return MOTIVOS_AUSENCIA.filter(function(m){ return n[m.k]; }).map(function(m){ return {k:m.k, n:n[m.k], txt:n[m.k]+' '+nomes[m.k], ic:m.ic}; });
+}
+
 // Diária especial da fábrica: só vale quando o dia foi marcado com "Diária especial" no ponto.
 // Registros antigos (antes desta opção existir) não têm o campo e continuam com a diária de fábrica.
 function pontoEspecial(p){ return !p || p.especial !== false; }
@@ -5114,7 +5129,8 @@ function rFolha(){
     return {
       ndPagos: ndPagos,
       valPagos: valPagos,
-      faltas: detalhes.filter(function(d){return d.fonte==='falta';}).length,
+      faltas: detalhes.filter(function(d){return d.fonte==='falta' && (d.motivo||'falta')==='falta';}).length,
+      ausencias: resumoAusencias(detalhes),
       nd: ndNormais + ndSabados,
       val: valNormais + valSabados,
       ndNormais: ndNormais,
@@ -5184,9 +5200,9 @@ function rFolha(){
           partes.push('<span style="color:var(--green,#3fb950)">'+ndP+'d</span> <span style="color:var(--text3);font-size:10.5px">já paga(s) no dia</span>');
           calcPartes.push('<span style="color:var(--text3);font-size:10px">'+fmt(r.valPagos)+' (já pago)</span>');
         }
-        if(r.faltas > 0){
-          partes.push('<span style="color:var(--red,#f85149)">'+r.faltas+' falta(s)</span>');
-        }
+        (r.ausencias||[]).forEach(function(a){
+          partes.push('<span style="color:'+(a.k==='falta'?'var(--red,#f85149)':'var(--text3)')+'">'+a.ic+' '+a.txt+'</span>');
+        });
 
         if(partes.length === 0){
           compHtml = '<span style="color:var(--text3)">0 dia(s)</span>';
@@ -5231,8 +5247,8 @@ function rFolha(){
               if(d.fonte === 'falta'){
                 return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11.5px">'+
                   '<span style="color:var(--text3);font-family:monospace;min-width:90px">'+fd(d.data)+' <span style="color:var(--text3);font-size:10px">('+diaLbl+')</span></span>'+
-                  '<span style="min-width:24px;font-size:14px">🚫</span>'+
-                  '<span style="flex:1;min-width:160px"><span style="color:var(--red,#f85149);font-weight:600">Faltou</span>'+(d.marcada?'':' <span style="color:var(--text3);font-size:10px">— a equipe trabalhou e ele não tem ponto</span>')+'</span>'+
+                  '<span style="min-width:24px;font-size:14px">'+motivoInfo(d.motivo).ic+'</span>'+
+                  '<span style="flex:1;min-width:160px"><span style="color:'+((d.motivo||'falta')==='falta'?'var(--red,#f85149)':'var(--text2)')+';font-weight:600">'+motivoInfo(d.motivo).txt+'</span>'+(d.marcada?'':' <span style="color:var(--text3);font-size:10px">— a equipe trabalhou e ele não tem ponto</span>')+'</span>'+
                   '<span style="color:var(--text2);font-family:monospace;min-width:50px;text-align:right">0 dia</span>'+
                   '<span style="font-family:monospace;font-weight:600;min-width:80px;text-align:right;color:var(--text3)">'+fmt(0)+'</span>'+
                 '</div>';
@@ -6552,6 +6568,7 @@ function rPonto(){
     regs.forEach(function(r){
       pontoAtual[r.colabId] = {tipo:r.tipo, obraId:r.obraId||'', dia:r.dia||1, especial:pontoEspecial(r)};
       if(r.horas) pontoAtual[r.colabId].horas = Number(r.horas);
+      if(r.tipo === 'falta') pontoAtual[r.colabId].motivo = r.motivo || 'falta';
     });
     rPonto._lastData = data;
   }
@@ -6566,6 +6583,11 @@ function rPonto(){
 
   var html = '<div style="background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:12px;font-size:11.5px;color:var(--text3)">'+
     '📅 Marcando ponto de <b style="color:var(--text)">'+fdLong(data)+'</b> · '+ativos.length+' colaborador(es) ativo(s)'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">'+
+      '<span>Ninguém trabalhou neste dia? Marcar todos:</span>'+
+      '<button class="btn bg2b bsm" onclick="setPontoTodosMotivo(\'chuva\')">🌧️ Choveu</button>'+
+      '<button class="btn bg2b bsm" onclick="setPontoTodosMotivo(\'feriado\')">🎉 Feriado</button>'+
+    '</div>'+
     '</div>';
 
   ativos.forEach(function(c){
@@ -6613,7 +6635,7 @@ function rPonto(){
           '<button class="btn '+(p.tipo==='obra'?'bp':'bg2b')+' bsm" onclick="setPontoTipo(\''+c.id+'\',\'obra\')">🏗️ Obra</button>'+
           '<button class="btn '+(p.tipo==='fabrica'?'bp':'bg2b')+' bsm" onclick="setPontoTipo(\''+c.id+'\',\'fabrica\')">🏭 Fábrica</button>'+
           '<button class="btn '+(p.tipo==='dividido'?'bp':'bg2b')+' bsm" onclick="setPontoTipo(\''+c.id+'\',\'dividido\')" title="Meia obra + meia fábrica no mesmo dia">⚖️ Dividido</button>'+
-          '<button class="btn '+(p.tipo==='falta'?'bd':'bg2b')+' bsm" onclick="setPontoTipo(\''+c.id+'\',\'falta\')">✕ Faltou</button>'+
+          '<button class="btn '+(p.tipo==='falta'?'bd':'bg2b')+' bsm" onclick="setPontoTipo(\''+c.id+'\',\'falta\')">✕ Não trabalhou</button>'+
         '</div>'+
       '</div>';
 
@@ -6664,11 +6686,41 @@ function rPonto(){
           '<span style="margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:600">'+fmt(custoEstim)+'</span>'+
         '</div>'+
       '</div>';
+    } else if(p.tipo === 'falta'){
+      var mAt = p.motivo || 'falta';
+      html += '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--border)">'+
+        '<label style="font-size:11px;color:var(--text3)">Motivo (sai na folha):</label>'+
+        MOTIVOS_AUSENCIA.map(function(m){
+          return '<button class="btn '+(mAt===m.k?(m.k==='falta'?'bd':'bp'):'bg2b')+' bsm" onclick="setPontoMotivo(\''+c.id+'\',\''+m.k+'\')">'+m.ic+' '+m.txt+'</button>';
+        }).join('')+
+        '<span style="margin-left:auto;font-size:11.5px;color:var(--text3);font-weight:600">sem diária</span>'+
+      '</div>';
     }
     html += '</div>';
   });
 
   document.getElementById('ponto-content').innerHTML = html;
+}
+
+function setPontoMotivo(colabId, motivo){
+  if(!pontoAtual[colabId]) pontoAtual[colabId] = {};
+  pontoAtual[colabId].tipo = 'falta';
+  pontoAtual[colabId].motivo = motivo;
+  delete pontoAtual[colabId].obraId; delete pontoAtual[colabId].dia; delete pontoAtual[colabId].horas; delete pontoAtual[colabId].especial;
+  rPonto();
+}
+// Ninguém trabalhou no dia (chuva, feriado): marca todos de uma vez. Quem está de férias continua de férias.
+function setPontoTodosMotivo(motivo){
+  var data = document.getElementById('ponto-data').value;
+  var ativos = db.colabs.filter(function(c){return c.situacao==='ativo' || (c.desligamento && c.desligamento >= data);});
+  var trabalhando = ativos.filter(function(c){ var p = pontoAtual[c.id]; return p && p.tipo && p.tipo !== 'falta'; });
+  if(trabalhando.length && !confirm(trabalhando.map(function(c){return c.nome;}).join(', ')+' já está(ão) marcado(s) como trabalhando. Trocar todos para "'+motivoInfo(motivo).txt+'"?')) return;
+  ativos.forEach(function(c){
+    var p = pontoAtual[c.id];
+    if(p && p.tipo === 'falta' && p.motivo === 'ferias') return;
+    pontoAtual[c.id] = {tipo:'falta', motivo:motivo};
+  });
+  rPonto();
 }
 
 function setPontoTipo(colabId, tipo){
@@ -6678,6 +6730,7 @@ function setPontoTipo(colabId, tipo){
     delete pontoAtual[colabId].obraId;
     delete pontoAtual[colabId].dia;
     delete pontoAtual[colabId].horas;
+    if(!pontoAtual[colabId].motivo) pontoAtual[colabId].motivo = 'falta';
   } else if(tipo === 'dividido'){
     // Dividido = 0.5 obra + 0.5 fábrica automático
     delete pontoAtual[colabId].horas;
@@ -6685,6 +6738,7 @@ function setPontoTipo(colabId, tipo){
   } else {
     if(!pontoAtual[colabId].dia) pontoAtual[colabId].dia = 1;
   }
+  if(tipo !== 'falta') delete pontoAtual[colabId].motivo;
   // Diária especial começa desmarcada; só vale para fábrica/dividido
   if(tipo === 'fabrica' || tipo === 'dividido'){
     if(pontoAtual[colabId].especial === undefined) pontoAtual[colabId].especial = false;
@@ -6812,6 +6866,7 @@ function salvarPontoNoFirestore(data, callback){
     };
     if(p.tipo === 'fabrica' || p.tipo === 'dividido') rec.especial = p.especial === true;
     if(p.horas && (p.tipo === 'obra' || p.tipo === 'fabrica')) rec.horas = Number(p.horas);
+    if(p.tipo === 'falta') rec.motivo = p.motivo || 'falta';
     fsSet('ponto', rec.id, rec);
     checkDone();
   });
@@ -9103,7 +9158,7 @@ function folhaReciboHTML(colab, periodo, calc, titulo, dataPag){
       var unit = d.qtd>0 ? d.valor/d.qtd : 0;
       h += '<tr>'+
         '<td>'+fd(d.data)+' <span style="color:#666">('+diaSemanaCurto(d.data)+')</span>'+(d.ehSabado?' <b>sáb.</b>':'')+'</td>'+
-        '<td>'+(d.fonte==='falta'?'<b>Faltou</b>':folhaEscape(d.obraNome)+(d.pago?' <b>(pago no dia)</b>':''))+'</td>'+
+        '<td>'+(d.fonte==='falta'?'<b>'+motivoInfo(d.motivo).ic+' '+motivoInfo(d.motivo).txt+'</b>':folhaEscape(d.obraNome)+(d.pago?' <b>(pago no dia)</b>':''))+'</td>'+
         '<td class="c">'+qtdTxt(d.qtd)+'</td>'+
         '<td class="r">'+fmt(unit)+'</td>'+
         '<td class="r">'+fmt(d.valor)+'</td>'+
@@ -9118,7 +9173,7 @@ function folhaReciboHTML(colab, periodo, calc, titulo, dataPag){
     '<div class="a4-tot-r"><span>Dias normais</span><span>'+(r.ndNormais%1===0?r.ndNormais:r.ndNormais.toFixed(1))+' dia(s) — '+fmt(r.valNormais)+'</span></div>'+
     (r.ndSabados>0?'<div class="a4-tot-r"><span>Sábados (pagos no próprio sábado)</span><span>'+(r.ndSabados%1===0?r.ndSabados:r.ndSabados.toFixed(1))+' dia(s) — '+fmt(r.valSabados)+'</span></div>':'')+
     (r.ndPagos>0?'<div class="a4-tot-r"><span>Diárias já pagas no dia</span><span>'+(r.ndPagos%1===0?r.ndPagos:r.ndPagos.toFixed(1))+' dia(s) — '+fmt(r.valPagos)+'</span></div>':'')+
-    (r.faltas>0?'<div class="a4-tot-r"><span>Faltas</span><span>'+r.faltas+' dia(s)</span></div>':'')+
+    (r.ausencias||[]).map(function(a){ return '<div class="a4-tot-r"><span>'+a.ic+' '+motivoInfo(a.k).txt+'</span><span>'+a.n+' dia(s) sem diária</span></div>'; }).join('')+
     '<div class="a4-tot-r big"><span>Valor bruto do período</span><span>'+fmt(r.val)+'</span></div>'+
     ((r.ndSabados>0||r.ndPagos>0)?'<div class="a4-tot-r big"><span>A pagar em '+fd(dataPag)+' (descontado o que já foi pago)</span><span>'+fmt(r.val-r.valSabados-(r.valPagos||0))+'</span></div>':'')+
   '</div>';
@@ -11716,7 +11771,7 @@ function calIndice(ano, mes){
     var d = dia(p.data);
     if(p.tipo==='fabrica') d.fabrica.push({c:c, qtd:Number(p.dia)||1, especial:pontoEspecial(p)});
     else if(p.tipo==='dividido') d.fabrica.push({c:c, qtd:0.5, especial:pontoEspecial(p)});
-    else if(p.tipo==='falta') d.faltas.push(c);
+    else if(p.tipo==='falta'){ d.faltas.push(c); (d.motivos = d.motivos || {})[c.id] = p.motivo || 'falta'; }
     if((p.tipo==='obra' || p.tipo==='dividido') && p.obraId && !d.visto[p.obraId+'|'+p.colabId]){
       var o = db.obras.find(function(x){ return x.id===p.obraId; });
       if(o){
@@ -11877,7 +11932,7 @@ function calMapaHTML(idx){
           tot += x.qtd;
           cel += '<span class="calmap-c calmap-fab" title="Fábrica'+(x.qtd===0.5?' (meio dia)':'')+'">F'+(x.qtd===0.5?'½':'')+'</span>';
         });
-        if(d.faltas.some(function(f){ return f.id===c.id; })) cel += '<span class="calmap-c calmap-falta" title="Falta">×</span>';
+        if(d.faltas.some(function(f){ return f.id===c.id; })){ var mi = motivoInfo((d.motivos||{})[c.id]); cel += '<span class="calmap-c calmap-falta" title="'+mi.txt+'">'+(mi.k==='falta'?'×':mi.ic)+'</span>'; }
       }
       h += '<td class="'+(dw2===0||dw2===6?'calmap-fds':'')+(ds===ts?' calmap-hoje':'')+'">'+cel+'</td>';
     }
@@ -11943,7 +11998,12 @@ abrirDiaCal = function(ds){
     h += '<div class="cald-ob" style="border-left-color:var(--text3)"><div class="cald-obh"><b>Fábrica</b></div><div class="cald-ps">'+
       d.fabrica.map(function(x){ return '<span class="cald-p"><span class="ci" style="background:'+(x.c.cor||'var(--accent)')+';color:var(--chip-ink);width:20px;height:20px;font-size:10px">'+esc(calIni(x.c))+'</span>'+esc(x.c.nome)+(x.qtd===0.5?' <i>(meio dia)</i>':(x.qtd<1?' <i>('+qtdTxt(x.qtd)+')</i>':''))+(x.especial&&Number(colabNaData(x.c,ds).valorFabrica)>0?' <i>⭐</i>':'')+' <b class="tm" style="font-size:11px;color:var(--text3)">'+fmt(calcValorDia(x.c, ds, 'fabrica', x.qtd, x.especial))+'</b></span>'; }).join('')+'</div></div>';
   }
-  if(d.faltas.length) h += '<div class="cald-vazio">Faltas: '+d.faltas.map(function(c){ return esc(c.nome); }).join(', ')+'</div>';
+  if(d.faltas.length){
+    MOTIVOS_AUSENCIA.forEach(function(m){
+      var q = d.faltas.filter(function(c){ return motivoInfo((d.motivos||{})[c.id]).k === m.k; });
+      if(q.length) h += '<div class="cald-vazio">'+m.ic+' '+(m.k==='falta'?'Faltas':m.txt)+': '+q.map(function(c){ return esc(c.nome); }).join(', ')+'</div>';
+    });
+  }
 
   // dinheiro
   if(d.recebidos.length){
@@ -14762,7 +14822,7 @@ function folhaFaltas(colab, dIni, dFim, detalhes){
   detalhes.forEach(function(d){ trabalhou[d.data] = 1; });
   var marcadas = {};
   (db.ponto||[]).forEach(function(p){
-    if(p.colabId === colab.id && p.tipo === 'falta' && p.data >= dIni && p.data <= dFim) marcadas[p.data] = 1;
+    if(p.colabId === colab.id && p.tipo === 'falta' && p.data >= dIni && p.data <= dFim) marcadas[p.data] = p.motivo || 'falta';
   });
 
   if(colab.tipo === 'diaria'){
@@ -14801,7 +14861,8 @@ function folhaFaltas(colab, dIni, dFim, detalhes){
   Object.keys(marcadas).forEach(function(dk){ if(!trabalhou[dk]) out.push(dk); });
 
   return out.map(function(dk){
-    return { data: dk, tipo: 'falta', obraId: '', obraNome: 'Faltou', qtd: 0, valor: 0,
+    var mot = marcadas[dk] || 'falta';
+    return { data: dk, tipo: 'falta', obraId: '', obraNome: motivoInfo(mot).txt, motivo: mot, qtd: 0, valor: 0,
              ehSabado: new Date(dk+'T00:00:00').getDay() === 6, pago: false, fonte: 'falta', marcada: !!marcadas[dk] };
   });
 }
