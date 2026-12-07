@@ -11714,8 +11714,8 @@ function calIndice(ano, mes){
     if(!p.data || p.data.indexOf(pref)!==0) return;
     var c = colabs[p.colabId]; if(!c) return;
     var d = dia(p.data);
-    if(p.tipo==='fabrica') d.fabrica.push({c:c, qtd:Number(p.dia)||1});
-    else if(p.tipo==='dividido') d.fabrica.push({c:c, qtd:0.5});
+    if(p.tipo==='fabrica') d.fabrica.push({c:c, qtd:Number(p.dia)||1, especial:pontoEspecial(p)});
+    else if(p.tipo==='dividido') d.fabrica.push({c:c, qtd:0.5, especial:pontoEspecial(p)});
     else if(p.tipo==='falta') d.faltas.push(c);
     if((p.tipo==='obra' || p.tipo==='dividido') && p.obraId && !d.visto[p.obraId+'|'+p.colabId]){
       var o = db.obras.find(function(x){ return x.id===p.obraId; });
@@ -11932,7 +11932,7 @@ abrirDiaCal = function(ds){
     var custo = 0;
     var nomes = g.colabs.map(function(x){
       var v = (typeof calcValorDia==='function') ? calcValorDia(x.c, ds, 'obra', x.qtd) : 0; custo += v;
-      return '<span class="cald-p"><span class="ci" style="background:'+(x.c.cor||'var(--accent)')+';color:var(--chip-ink);width:20px;height:20px;font-size:10px">'+esc(calIni(x.c))+'</span>'+esc(x.c.nome)+(x.qtd===0.5?' <i>(meio dia)</i>':'')+'</span>';
+      return '<span class="cald-p"><span class="ci" style="background:'+(x.c.cor||'var(--accent)')+';color:var(--chip-ink);width:20px;height:20px;font-size:10px">'+esc(calIni(x.c))+'</span>'+esc(x.c.nome)+(x.qtd===0.5?' <i>(meio dia)</i>':(x.qtd<1?' <i>('+qtdTxt(x.qtd)+')</i>':''))+' <b class="tm" style="font-size:11px;color:var(--text3)">'+fmt(v)+'</b></span>';
     }).join('');
     h += '<div class="cald-ob" style="border-left-color:'+calObraCor(g.obra.id)+'">'+
       '<div class="cald-obh"><b>'+esc(g.obra.cliente||'Obra')+'</b>'+(g.obra.local?' <span>· '+esc(g.obra.local)+'</span>':'')+
@@ -11941,7 +11941,7 @@ abrirDiaCal = function(ds){
   });
   if(d.fabrica.length){
     h += '<div class="cald-ob" style="border-left-color:var(--text3)"><div class="cald-obh"><b>Fábrica</b></div><div class="cald-ps">'+
-      d.fabrica.map(function(x){ return '<span class="cald-p"><span class="ci" style="background:'+(x.c.cor||'var(--accent)')+';color:var(--chip-ink);width:20px;height:20px;font-size:10px">'+esc(calIni(x.c))+'</span>'+esc(x.c.nome)+(x.qtd===0.5?' <i>(meio dia)</i>':'')+'</span>'; }).join('')+'</div></div>';
+      d.fabrica.map(function(x){ return '<span class="cald-p"><span class="ci" style="background:'+(x.c.cor||'var(--accent)')+';color:var(--chip-ink);width:20px;height:20px;font-size:10px">'+esc(calIni(x.c))+'</span>'+esc(x.c.nome)+(x.qtd===0.5?' <i>(meio dia)</i>':(x.qtd<1?' <i>('+qtdTxt(x.qtd)+')</i>':''))+(x.especial&&Number(colabNaData(x.c,ds).valorFabrica)>0?' <i>⭐</i>':'')+' <b class="tm" style="font-size:11px;color:var(--text3)">'+fmt(calcValorDia(x.c, ds, 'fabrica', x.qtd, x.especial))+'</b></span>'; }).join('')+'</div></div>';
   }
   if(d.faltas.length) h += '<div class="cald-vazio">Faltas: '+d.faltas.map(function(c){ return esc(c.nome); }).join(', ')+'</div>';
 
@@ -11984,13 +11984,36 @@ abrirDiaCal = function(ds){
   var mo = document.getElementById('mo-caldia');
   if(!mo){
     mo = document.createElement('div'); mo.id = 'mo-caldia'; mo.className = 'mo';
-    mo.innerHTML = '<div class="modal"><div class="mh"><div class="mtt" id="caldia-title"></div><button class="btn bg2b bsm bic" onclick="closeM(\'mo-caldia\')">✕</button></div><div class="mb2" id="caldia-body"></div></div>';
+    mo.innerHTML = '<div class="modal"><div class="mh" style="gap:8px">'+
+      '<button class="btn bg2b bsm bic" onclick="calDiaPasso(-1)" title="Dia anterior (tecla ←)">‹</button>'+
+      '<div class="mtt" id="caldia-title" style="flex:1;text-align:center"></div>'+
+      '<button class="btn bg2b bsm bic" onclick="calDiaPasso(1)" title="Próximo dia (tecla →)">›</button>'+
+      '<button class="btn bg2b bsm bic" onclick="closeM(\'mo-caldia\')">✕</button></div><div class="mb2" id="caldia-body"></div></div>';
     document.body.appendChild(mo);
   }
   document.getElementById('caldia-title').textContent = titulo;
   document.getElementById('caldia-body').innerHTML = h;
-  openM('mo-caldia');
+  window._calDiaAtual = ds;
+  if(!mo.classList.contains('open')) openM('mo-caldia');
 };
+
+// Navegar entre os dias com as setas ← → (teclado) ou com os botões ‹ › do topo
+function calDiaPasso(n){
+  var ds = window._calDiaAtual; if(!ds) return;
+  var dt = new Date(ds+'T12:00:00'); dt.setDate(dt.getDate()+n);
+  var nd = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  abrirDiaCal(nd);
+  var b = document.getElementById('caldia-body'); if(b) b.scrollTop = 0;
+}
+document.addEventListener('keydown', function(e){
+  var mo = document.getElementById('mo-caldia');
+  if(!mo || !mo.classList.contains('open')) return;
+  var t = e.target, tag = t && t.tagName;
+  if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT' || (t && t.isContentEditable)) return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); calDiaPasso(1); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); calDiaPasso(-1); }
+  else if(e.key==='Escape'){ closeM('mo-caldia'); }
+});
 
 function calIrPonto(ds){
   closeM('mo-caldia');
