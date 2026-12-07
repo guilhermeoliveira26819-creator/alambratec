@@ -3138,7 +3138,7 @@ function calcValorColabDias(colab, diasObj){
     if(qtd === 0) return;
     var cv = colabNaData(colab, dk);
     var diaSemana = new Date(dk+'T00:00:00').getDay();
-    if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria'){
+    if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)){
       // Sábado: valor FIXO (não multiplica por qtd). Marcou = paga R$ valorSabado cheio.
       total += Number(cv.valorSabado);
     } else if(cv.tipo === 'diaria'){
@@ -3148,6 +3148,19 @@ function calcValorColabDias(colab, diasObj){
     }
   });
   return total;
+}
+
+// Pagamento por horas: 44h/semana = 8h48 de segunda a sexta → 1 diária = 8,8 horas.
+// O ponto guarda as horas e a fração da diária (dia = horas ÷ 8,8); o resto do sistema já multiplica diária × fração.
+var JORNADA_HORAS = 8.8;
+// Sábado com valor fixo só vale para dia completo ou meia diária; sábado por horas paga a diária normal proporcional.
+function sabFixo(qtd){ qtd = Number(qtd); return qtd === 1 || qtd === 0.5; }
+function qtdTxt(q){
+  q = Number(q)||0;
+  if(q === 0.5) return '½';
+  if(q === 1) return '1';
+  if(q > 0 && q < 1){ var h = Math.round(q*JORNADA_HORAS*100)/100; return String(h).replace('.',',')+'h'; }
+  return (Math.round(q*10)/10).toString().replace('.',',');
 }
 
 // Diária especial da fábrica: só vale quando o dia foi marcado com "Diária especial" no ponto.
@@ -3171,7 +3184,7 @@ function calcValorDia(colab, data, tipo, qtd, especial){
   var vNormal = Number(colab.valor) || 0;
 
   if(tipo === 'obra'){
-    if(ehSabado && vSab > 0) return vSab; // sábado fixo
+    if(ehSabado && vSab > 0 && sabFixo(qtd || 1)) return vSab; // sábado fixo
     return vNormal * (qtd || 1);
   } else if(tipo === 'fabrica'){
     if(vFab > 0) return vFab * (qtd || 1);
@@ -4993,7 +5006,7 @@ function rFolha(){
           var tipoPonto = ponto ? ponto.tipo : 'obra';
 
           var pagoDia = false;
-          if(ehSabado && cv.valorSabado && cv.tipo === 'diaria'){
+          if(ehSabado && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)){
             ndSabados += qtd;
             valor = Number(cv.valorSabado);
             valSabados += valor;
@@ -5006,7 +5019,7 @@ function rFolha(){
             valor = ((Number(cv.valor)||0)/22) * qtd;
             valNormais += valor;
           }
-          if(!(ehSabado && cv.valorSabado && cv.tipo === 'diaria') && cv.tipo === 'diaria' && folhaDiariaPaga(colab, dk, 'obra')){
+          if(!(ehSabado && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)) && cv.tipo === 'diaria' && folhaDiariaPaga(colab, dk, 'obra')){
             pagoDia = true; ndPagos += qtd; valPagos += valor;
           }
 
@@ -5187,7 +5200,7 @@ function rFolha(){
               var diasSem = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
               var dt = new Date(d.data+'T00:00:00');
               var diaLbl = diasSem[dt.getDay()];
-              var qtdLbl = d.qtd === 0.5 ? '½' : (d.qtd === 1 ? '1' : d.qtd.toFixed(1));
+              var qtdLbl = qtdTxt(d.qtd);
               var iconeTipo = '';
               var nomeTipo = '';
               if(d.fonte === 'falta'){
@@ -5276,7 +5289,7 @@ function gerarFolha(){
           ndTotal += qtd;
           var cv = colabNaData(colab, dk);
           var diaSemana = new Date(dk+'T00:00:00').getDay();
-          if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria'){
+          if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)){
             valorSabados += Number(cv.valorSabado); // sábado fixo
           } else if(cv.tipo === 'diaria' && folhaDiariaPaga(colab, dk, 'obra')){
             valorSabados += (Number(cv.valor)||0) * qtd; // já paga no dia (lançada em A Pagar)
@@ -6513,6 +6526,7 @@ function rPonto(){
     pontoAtual = {};
     regs.forEach(function(r){
       pontoAtual[r.colabId] = {tipo:r.tipo, obraId:r.obraId||'', dia:r.dia||1, especial:pontoEspecial(r)};
+      if(r.horas) pontoAtual[r.colabId].horas = Number(r.horas);
     });
     rPonto._lastData = data;
   }
@@ -6547,7 +6561,7 @@ function rPonto(){
 
     if(p.tipo === 'obra'){
       // Obra: usa valor sábado se for sábado e tiver cadastro, senão valor normal × qtd
-      if(ehSabado && diariaSab > 0 && c.tipo === 'diaria') custoEstim = diariaSab; // fixo
+      if(ehSabado && diariaSab > 0 && c.tipo === 'diaria' && sabFixo(dia)) custoEstim = diariaSab; // fixo
       else custoEstim = diaria * dia;
     } else if(p.tipo === 'fabrica'){
       // Fábrica: usa valor fábrica se cadastrado, senão valor normal × qtd
@@ -6596,8 +6610,10 @@ function rPonto(){
         }
       }
       html += '<label style="font-size:11px;color:var(--text3);margin-left:8px">Período:</label>'+
-        '<button class="btn '+(dia===1?'bp':'bg2b')+' bsm" onclick="setPontoDia(\''+c.id+'\',1)">Dia completo</button>'+
-        '<button class="btn '+(dia===0.5?'bp':'bg2b')+' bsm" onclick="setPontoDia(\''+c.id+'\',0.5)">◐ Meia diária</button>'+
+        '<button class="btn '+(dia===1&&!p.horas?'bp':'bg2b')+' bsm" onclick="setPontoDia(\''+c.id+'\',1)">Dia completo</button>'+
+        '<button class="btn '+(dia===0.5&&!p.horas?'bp':'bg2b')+' bsm" onclick="setPontoDia(\''+c.id+'\',0.5)">◐ Meia diária</button>'+
+        '<button class="btn '+(p.horas?'bp':'bg2b')+' bsm" onclick="setPontoHorasModo(\''+c.id+'\')" title="Pagar só as horas trabalhadas (1 diária = 8h48)">⏱ Horas</button>'+
+        (p.horas ? '<input type="number" min="0.25" max="8.8" step="0.25" value="'+p.horas+'" onchange="setPontoHoras(\''+c.id+'\',this.value)" style="width:70px;font-size:12px" title="Horas trabalhadas (ex.: 2 ou 2.5)"><span style="font-size:11px;color:var(--text3)">h · R$ '+(custoEstim/p.horas).toFixed(2).replace('.',',')+'/h</span>' : '')+
         (p.tipo === 'fabrica' && c.tipo === 'diaria' && diariaFabCad > 0 ? '<button class="btn '+(especialOn?'bp':'bg2b')+' bsm" onclick="setPontoEspecial(\''+c.id+'\')" title="Marque quando a função exercida na fábrica dá direito à diária especial'+(diariaFabCad>0?' (R$ '+diariaFabCad.toFixed(2).replace('.',',')+')':'')+'. Sem marcar, vale a diária normal.">'+(especialOn?'☑':'☐')+' ⭐ Diária especial'+(diariaFabCad>0?' (R$ '+diariaFabCad.toFixed(2).replace('.',',')+')':'')+'</button>' : '')+
         '<span style="margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:600">'+fmt(custoEstim)+'</span>';
       html += '</div>';
@@ -6636,8 +6652,10 @@ function setPontoTipo(colabId, tipo){
   if(tipo === 'falta'){
     delete pontoAtual[colabId].obraId;
     delete pontoAtual[colabId].dia;
+    delete pontoAtual[colabId].horas;
   } else if(tipo === 'dividido'){
     // Dividido = 0.5 obra + 0.5 fábrica automático
+    delete pontoAtual[colabId].horas;
     pontoAtual[colabId].dia = 0.5; // qtd na obra é 0.5
   } else {
     if(!pontoAtual[colabId].dia) pontoAtual[colabId].dia = 1;
@@ -6665,6 +6683,26 @@ function setPontoObra(colabId, obraId){
 function setPontoDia(colabId, dia){
   if(!pontoAtual[colabId]) return;
   pontoAtual[colabId].dia = dia;
+  delete pontoAtual[colabId].horas;
+  rPonto();
+}
+
+// Pagar por horas: guarda as horas e a fração da diária (horas ÷ 8,8)
+function setPontoHorasModo(colabId){
+  if(!pontoAtual[colabId]) return;
+  var h = Number(pontoAtual[colabId].horas) || 2;
+  pontoAtual[colabId].horas = h;
+  pontoAtual[colabId].dia = h / JORNADA_HORAS;
+  rPonto();
+}
+function setPontoHoras(colabId, v){
+  if(!pontoAtual[colabId]) return;
+  var h = Number(String(v||'').replace(',','.'));
+  if(!(h > 0)){ alert('Informe as horas trabalhadas (ex.: 2 ou 2,5).'); rPonto(); return; }
+  if(h >= JORNADA_HORAS){ alert('8h48 ou mais é um dia completo. Use "Dia completo".'); rPonto(); return; }
+  h = Math.round(h*100)/100;
+  pontoAtual[colabId].horas = h;
+  pontoAtual[colabId].dia = h / JORNADA_HORAS;
   rPonto();
 }
 
@@ -6748,6 +6786,7 @@ function salvarPontoNoFirestore(data, callback){
       dia: p.dia || (p.tipo === 'falta' ? 0 : 1)
     };
     if(p.tipo === 'fabrica' || p.tipo === 'dividido') rec.especial = p.especial === true;
+    if(p.horas && (p.tipo === 'obra' || p.tipo === 'fabrica')) rec.horas = Number(p.horas);
     fsSet('ponto', rec.id, rec);
     checkDone();
   });
@@ -6814,7 +6853,7 @@ function abrirProducaoDia(data, naFabrica){
     var diaria = x.colab.tipo==='diaria' ? Number(x.colab.valor)||0 : (Number(x.colab.valor)||0)/22;
     return s + diaria * x.dia;
   }, 0);
-  document.getElementById('prod-colabs-list').textContent = naFabrica.map(function(x){return x.colab.nome+(x.dia===0.5?' (½)':'');}).join(', ');
+  document.getElementById('prod-colabs-list').textContent = naFabrica.map(function(x){return x.colab.nome+(x.dia!==1?' ('+qtdTxt(x.dia)+')':'');}).join(', ');
   document.getElementById('prod-mo-total').textContent = fmt(totalMO);
   document.getElementById('mo-producao-dia').dataset.data = data;
   document.getElementById('mo-producao-dia').dataset.mo = totalMO;
@@ -9040,7 +9079,7 @@ function folhaReciboHTML(colab, periodo, calc, titulo, dataPag){
       h += '<tr>'+
         '<td>'+fd(d.data)+' <span style="color:#666">('+diaSemanaCurto(d.data)+')</span>'+(d.ehSabado?' <b>sáb.</b>':'')+'</td>'+
         '<td>'+(d.fonte==='falta'?'<b>Faltou</b>':folhaEscape(d.obraNome)+(d.pago?' <b>(pago no dia)</b>':''))+'</td>'+
-        '<td class="c">'+(d.qtd===0.5?'½':d.qtd)+'</td>'+
+        '<td class="c">'+qtdTxt(d.qtd)+'</td>'+
         '<td class="r">'+fmt(unit)+'</td>'+
         '<td class="r">'+fmt(d.valor)+'</td>'+
       '</tr>';
