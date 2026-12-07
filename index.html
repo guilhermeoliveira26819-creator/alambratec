@@ -3138,9 +3138,9 @@ function calcValorColabDias(colab, diasObj){
     if(qtd === 0) return;
     var cv = colabNaData(colab, dk);
     var diaSemana = new Date(dk+'T00:00:00').getDay();
-    if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)){
-      // Sábado: valor FIXO (não multiplica por qtd). Marcou = paga R$ valorSabado cheio.
-      total += Number(cv.valorSabado);
+    if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria'){
+      // Sábado: valor FIXO (não multiplica por qtd). Marcou = paga R$ valorSabado cheio. Por horas: proporcional.
+      total += valorSab(cv.valorSabado, qtd);
     } else if(cv.tipo === 'diaria'){
       total += (Number(cv.valor)||0) * qtd;
     } else {
@@ -3153,8 +3153,9 @@ function calcValorColabDias(colab, diasObj){
 // Pagamento por horas: 44h/semana = 8h48 de segunda a sexta → 1 diária = 8,8 horas.
 // O ponto guarda as horas e a fração da diária (dia = horas ÷ 8,8); o resto do sistema já multiplica diária × fração.
 var JORNADA_HORAS = 8.8;
-// Sábado com valor fixo só vale para dia completo ou meia diária; sábado por horas paga a diária normal proporcional.
+// Sábado: dia completo ou meia diária = valor fixo de sábado; sábado por horas = valor de sábado ÷ 8,8 × horas.
 function sabFixo(qtd){ qtd = Number(qtd); return qtd === 1 || qtd === 0.5; }
+function valorSab(vSab, qtd){ vSab = Number(vSab)||0; return sabFixo(qtd) ? vSab : vSab * (Number(qtd)||0); }
 function qtdTxt(q){
   q = Number(q)||0;
   if(q === 0.5) return '½';
@@ -3184,7 +3185,7 @@ function calcValorDia(colab, data, tipo, qtd, especial){
   var vNormal = Number(colab.valor) || 0;
 
   if(tipo === 'obra'){
-    if(ehSabado && vSab > 0 && sabFixo(qtd || 1)) return vSab; // sábado fixo
+    if(ehSabado && vSab > 0) return valorSab(vSab, qtd || 1); // sábado fixo (ou proporcional por horas)
     return vNormal * (qtd || 1);
   } else if(tipo === 'fabrica'){
     if(vFab > 0) return vFab * (qtd || 1);
@@ -5006,9 +5007,9 @@ function rFolha(){
           var tipoPonto = ponto ? ponto.tipo : 'obra';
 
           var pagoDia = false;
-          if(ehSabado && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)){
+          if(ehSabado && cv.valorSabado && cv.tipo === 'diaria'){
             ndSabados += qtd;
-            valor = Number(cv.valorSabado);
+            valor = valorSab(cv.valorSabado, qtd);
             valSabados += valor;
           } else if(cv.tipo === 'diaria'){
             ndNormais += qtd;
@@ -5019,7 +5020,7 @@ function rFolha(){
             valor = ((Number(cv.valor)||0)/22) * qtd;
             valNormais += valor;
           }
-          if(!(ehSabado && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)) && cv.tipo === 'diaria' && folhaDiariaPaga(colab, dk, 'obra')){
+          if(!(ehSabado && cv.valorSabado && cv.tipo === 'diaria') && cv.tipo === 'diaria' && folhaDiariaPaga(colab, dk, 'obra')){
             pagoDia = true; ndPagos += qtd; valPagos += valor;
           }
 
@@ -5289,8 +5290,8 @@ function gerarFolha(){
           ndTotal += qtd;
           var cv = colabNaData(colab, dk);
           var diaSemana = new Date(dk+'T00:00:00').getDay();
-          if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria' && sabFixo(qtd)){
-            valorSabados += Number(cv.valorSabado); // sábado fixo
+          if(diaSemana === 6 && cv.valorSabado && cv.tipo === 'diaria'){
+            valorSabados += valorSab(cv.valorSabado, qtd); // sábado fixo (ou proporcional por horas)
           } else if(cv.tipo === 'diaria' && folhaDiariaPaga(colab, dk, 'obra')){
             valorSabados += (Number(cv.valor)||0) * qtd; // já paga no dia (lançada em A Pagar)
           } else if(cv.tipo === 'diaria'){
@@ -6561,7 +6562,7 @@ function rPonto(){
 
     if(p.tipo === 'obra'){
       // Obra: usa valor sábado se for sábado e tiver cadastro, senão valor normal × qtd
-      if(ehSabado && diariaSab > 0 && c.tipo === 'diaria' && sabFixo(dia)) custoEstim = diariaSab; // fixo
+      if(ehSabado && diariaSab > 0 && c.tipo === 'diaria') custoEstim = valorSab(diariaSab, p.horas ? dia : 1); // fixo, ou proporcional por horas
       else custoEstim = diaria * dia;
     } else if(p.tipo === 'fabrica'){
       // Fábrica: usa valor fábrica se cadastrado, senão valor normal × qtd
