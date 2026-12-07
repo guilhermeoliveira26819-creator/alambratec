@@ -548,6 +548,7 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
 .obra-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .obra-tools input,.obra-tools select{width:auto;font-size:12.5px;padding:7px 10px}
 .obra-tools input{flex:1;min-width:210px}
+.obra-tools .col-filtro button{width:auto !important;flex:1 1 auto !important}
 .obra-grp{margin-bottom:12px}
 .obra-grp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
             padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;
@@ -1198,7 +1199,7 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
     <div class="page" id="page-colabs">
       <div class="sh"><div class="stt">Equipe</div><button class="btn bp" onclick="openM('mo-col')">+ Cadastrar</button></div>
       <div class="obra-tools" style="flex-wrap:wrap;gap:6px">
-        <div id="col-filtro" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <div id="col-filtro" class="col-filtro" style="display:flex;gap:6px;flex-wrap:wrap;width:100%"></div>
         <input id="col-busca" placeholder="Buscar por nome ou função..." oninput="rColabs()" style="flex:1;min-width:160px">
       </div>
       <div class="tw"><table><thead><tr><th>Nome</th><th>ID</th><th>Função</th><th>Pagamento</th><th>Vale</th><th>Situação</th><th></th></tr></thead><tbody id="tb-col"></tbody></table></div>
