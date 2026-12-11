@@ -933,6 +933,30 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
   .rex-print .ceo-tip{display:none!important}
 }
 
+
+/* ── Relatórios: página única ── */
+.rex-sec{font-size:15px;font-weight:600;color:var(--text);margin:18px 0 10px;padding-top:12px;border-top:1px solid var(--border)}
+.rex-tab{margin-bottom:10px}
+.rex-tab table{width:100%}
+.rex-tab td.r,.rex-tab th.r{text-align:right}
+.rex-tab tr.rex-tot td{font-weight:600;border-top:1px solid var(--border2)}
+.rex-prod{display:grid;gap:6px;font-size:12px}
+.rex-prod > div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.rex-prod .n{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rex-prod .q{color:var(--text3);white-space:nowrap}
+.rex-prod .v{color:var(--text);font-weight:600;white-space:nowrap}
+.rex-dre-l{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text2)}
+.rex-dre-l em{font-style:normal;color:var(--text3);font-size:11px;margin-left:6px}
+.rex-dre-l b{font-weight:600;color:var(--text);white-space:nowrap}
+.rex-dre-l.f{color:var(--text);font-weight:600}
+.rex-dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rex-mini{font-size:11.5px;color:var(--text3);margin-bottom:6px}
+.rex-li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)}
+.rex-li span{color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rex-li em{font-style:normal;color:var(--text3);font-size:10.5px;margin-left:6px}
+.rex-li b{font-weight:600;white-space:nowrap}
+@media(max-width:800px){.rex-dupla{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1186,9 +1210,8 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
     <div class="page" id="page-rel">
       <div class="sh"><div class="stt">Relatórios</div></div>
       <div id="rel-exec"></div>
-      <div class="ceo-sec" style="margin-top:6px"><span class="t">Relatórios detalhados</span><span class="n">DRE, rentabilidade, fluxo de caixa e outros</span></div>
-      <!-- Filtros globais -->
-      <div class="card" style="margin-bottom:12px">
+      <!-- Filtros antigos: ficam ocultos (o relatório acima substitui) -->
+      <div class="card" style="margin-bottom:12px;display:none">
         <div class="card-t">Filtros</div>
         <div class="fr c4">
           <div class="fld"><label>Período</label><select id="rel-periodo" onchange="aplicarFiltrosRel()"><option value="mes">Mês atual</option><option value="mesant">Mês anterior</option><option value="3m">Últimos 3 meses</option><option value="6m">Últimos 6 meses</option><option value="ano">Ano atual</option><option value="custom">Personalizado</option></select></div>
@@ -1197,7 +1220,7 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
           <div class="fld"><label>Tipo Relatório</label><select id="rel-tipo" onchange="aplicarFiltrosRel()"><option value="resumo">📊 Resumo do Mês</option><option value="dre">🧾 DRE (Regime de Caixa)</option><option value="obras">🏗️ Rentabilidade de Obras</option><option value="evolucao">📈 Evolução Mensal</option><option value="categoria">🗂️ Por Categoria</option><option value="equipe">👷 Custo de Equipe</option><option value="fluxo">💵 Fluxo de Caixa</option></select></div>
         </div>
       </div>
-      <div id="rel-out"></div>
+      <div id="rel-out" style="display:none"></div>
     </div>
 
     <!-- CENTRAL DOS AGENTES -->
@@ -16296,6 +16319,214 @@ function rexImprimir(){
   try{ window.AlambratecIA.relatorioPeriodo = function(chave){ return JSON.parse(JSON.stringify(rexDados(chave || rexChave()))); };
        window.AlambratecIA.leiturasPedidas = function(){ return JSON.parse(JSON.stringify(rexPedidos())); }; }catch(e){}
 })();
+
+
+// ══════════════════════════════════════════════════════════════
+// RELATÓRIOS — PÁGINA ÚNICA (dez/2026)
+// Período (mês, trimestre, ano ou personalizado) → números, o que foi vendido, DRE, caixa, fábrica.
+// Vendas = obras iniciadas no período (o mesmo critério do Início). Caixa = dia em que o dinheiro entrou/saiu.
+// ══════════════════════════════════════════════════════════════
+(function(){
+  var _int = rexIntervalo, _rot = rexRotulo, _ch = rexChave;
+  rexIntervalo = function(st){
+    if(st.tipo==='P'){ var i = st.ini || tod().slice(0,8)+'01', f = st.fim || tod(); if(f < i){ var t=i; i=f; f=t; } return {iniS:i, fimS:f, m1:+i.slice(5,7), m2:+f.slice(5,7)}; }
+    return _int(st);
+  };
+  rexRotulo = function(st){ return st.tipo==='P' ? fd(rexIntervalo(st).iniS)+' a '+fd(rexIntervalo(st).fimS) : _rot(st); };
+  rexChave = function(st){ st = st || REX; return st.tipo==='P' ? 'P'+rexIntervalo(st).iniS+'_'+rexIntervalo(st).fimS : _ch(st); };
+})();
+function rexMesesDoPeriodo(st){
+  var it = rexIntervalo(st), a = +it.iniS.slice(0,4), m = +it.iniS.slice(5,7), af = +it.fimS.slice(0,4), mf = +it.fimS.slice(5,7), out = [];
+  while(a < af || (a === af && m <= mf)){ out.push(a+'-'+rexZ(m)); m++; if(m > 12){ m = 1; a++; } }
+  if(out.length < 6){ // período curto: mostra também os meses anteriores, até 6
+    var d = new Date(+out[0].slice(0,4), +out[0].slice(5,7)-1, 1);
+    while(out.length < 6){ d.setMonth(d.getMonth()-1); out.unshift(d.getFullYear()+'-'+rexZ(d.getMonth()+1)); }
+  }
+  return out.slice(-12);
+}
+function rexMesPer(ms){ return {iniS: ms+'-01', fimS: ms+'-'+rexZ(rexUltimoDia(+ms.slice(0,4), +ms.slice(5,7)))}; }
+function rexSetCustom(){
+  var i = (document.getElementById('rex-ini')||{}).value, f = (document.getElementById('rex-fim')||{}).value;
+  if(i) REX.ini = i; if(f) REX.fim = f; rRelExec();
+}
+rexSetTipo = function(t){
+  if(t==='P' && !REX.ini){ var it = rexIntervalo(REX); REX.ini = it.iniS; REX.fim = it.fimS; }
+  REX.tipo = t; rRelExec();
+};
+
+rRelExec = function(){
+  var host = document.getElementById('rel-exec'); if(!host) return;
+  var st = REX, it = rexIntervalo(st), rot = rexRotulo(st);
+  var noPer = function(dt){ return rexNoPer(dt, it); };
+  var custoObra = function(o){ return (Number(o.custoItens)||0)+(Number(o.custoMO)||0); };
+  // ── dados ──
+  var obras = db.obras.filter(function(o){ return noPer(o.inicio); }).sort(function(a,b){ return String(a.inicio).localeCompare(String(b.inicio)); });
+  var vendido = ceoSoma(obras), custoObras = ceoSoma(obras, custoObra), lucroObras = vendido - custoObras;
+  var metros = ceoSoma(obras, function(o){ return o.metros; });
+  var recs = db.rec.filter(function(r){ return r.status==='recebido' && noPer(r.dataRec||r.data); });
+  var pags = db.pag.filter(function(p){ return p.status==='pago' && noPer(p.dataPag||p.venc); });
+  var recebido = ceoSoma(recs), pago = ceoSoma(pags), resCaixa = recebido - pago;
+  // DRE (mesma lógica do DRE gerencial: obra = material + diárias; despesas pagas por classificação)
+  var custoMat = ceoSoma(obras, function(o){ return o.custoItens; }), custoMO = ceoSoma(obras, function(o){ return o.custoMO; });
+  var ids = {}; obras.forEach(function(o){ ids[o.id] = true; });
+  var sem = function(f){ return pags.filter(f).reduce(function(s,p){ return s+(Number(p.valor)||0); }, 0); };
+  var custoAvulso = sem(function(p){ return p.classif==='direto' && p.origemFolha!==true && !ids[p.obraVinculada]; });
+  var custoDireto = custoObras + custoAvulso;
+  var despFixa = sem(function(p){ return (p.classif||'fixa')==='fixa' && p.origemFolha!==true; });
+  var despVar = sem(function(p){ return p.classif==='variavel' && p.origemFolha!==true; });
+  var prolabore = sem(function(p){ return p.classif==='prolabore' && p.origemFolha!==true; });
+  var lucroBruto = vendido - custoDireto, lucroLiq = lucroBruto - despFixa - despVar - prolabore;
+  var pct = function(v){ return vendido > 0 ? (v/vendido*100).toFixed(1).replace('.',',')+'%' : '—'; };
+  // produtos que saíram nas obras do período
+  var prod = {};
+  obras.forEach(function(o){ (o.lancs||[]).forEach(function(l){
+    var n = String(l.nome||'').trim(); if(!n) return;
+    var k = n.toLowerCase()+'|'+(l.und||'');
+    var p = prod[k] = prod[k] || {nome:n, und:l.und||'', qtd:0, custo:0, obras:{}};
+    p.qtd += Number(l.qtd)||0; p.custo += Number(l.tot)||0; p.obras[o.id] = 1;
+  }); });
+  var produtos = Object.keys(prod).map(function(k){ return prod[k]; }).filter(function(p){ return p.custo > 0.5 || p.qtd > 0; }).sort(function(a,b){ return b.custo-a.custo; });
+  // vendas sem obra (recebidos que não estão ligados a nenhuma obra)
+  var avulsas = recs.filter(function(r){ return !(r.obraId || r.obraRef); });
+  // orçamentos
+  var orcs = (db.orcamentos||[]).filter(function(o){ return noPer(o.data); });
+  var oEnv = orcs.filter(function(o){ return o.status && o.status!=='rascunho'; }), oAp = orcs.filter(function(o){ return o.status==='aprovado'; });
+  // despesas por categoria
+  var cat = {}; pags.forEach(function(p){ var c = p.categoria || 'Sem categoria'; cat[c] = (cat[c]||0) + (Number(p.valor)||0); });
+  var cats = Object.keys(cat).map(function(c){ return {nome:c, valor:cat[c]}; }).sort(function(a,b){ return b.valor-a.valor; });
+  // meses dos gráficos
+  var meses = rexMesesDoPeriodo(st).map(function(ms){
+    var p = rexMesPer(ms), ob = db.obras.filter(function(o){ return rexNoPer(o.inicio, p); });
+    var e = ceoSoma(db.rec.filter(function(r){ return r.status==='recebido' && rexNoPer(r.dataRec||r.data, p); }));
+    var s = ceoSoma(db.pag.filter(function(x){ return x.status==='pago' && rexNoPer(x.dataPag||x.venc, p); }));
+    return {ms:ms, rot:MESES_CURTOS[+ms.slice(5,7)-1], ano:+ms.slice(0,4), dentro: ms >= it.iniS.slice(0,7) && ms <= it.fimS.slice(0,7),
+      vend:ceoSoma(ob), lucro:ceoSoma(ob) - ceoSoma(ob, custoObra), nObras:ob.length, metros:ceoSoma(ob, function(o){ return o.metros; }), e:e, s:s,
+      m2Tela:ceoSoma((db.producao||[]).filter(function(x){ return x.tipo!=='deposito' && x.status==='concluido' && rexNoPer(x.dataRetirada||x.dataEnvio, p); }), function(x){ return x.m2Entregue; }),
+      pecas:ceoSoma((db.producao_fabrica||[]).filter(function(x){ return rexNoPer(x.data, p); }), function(x){ return x.postesFeitos; })};
+  });
+  var rotM = meses.map(function(m){ return m.rot; });
+  var tipM = function(f){ return meses.map(f); };
+  var eixoR = function(v){ return ceoFmtCurto(v).replace('R$ ',''); };
+  var janela = meses[0].rot+'/'+String(meses[0].ano).slice(2)+' a '+meses[meses.length-1].rot+'/'+String(meses[meses.length-1].ano).slice(2);
+
+  // ── cabeçalho ──
+  var tb = function(t, n){ return '<button class="'+(st.tipo===t?'on':'')+'" onclick="rexSetTipo(\''+t+'\')">'+n+'</button>'; };
+  var h = '<div class="rex-top">'+
+    '<div class="cal-vis">'+tb('M','Mês')+tb('T','Trimestre')+tb('A','Ano')+tb('P','Personalizado')+'</div>'+
+    (st.tipo==='P'
+      ? '<div class="rex-nav"><input type="date" id="rex-ini" value="'+it.iniS+'" onchange="rexSetCustom()" style="width:auto;font-size:12px"><span style="color:var(--text3)">até</span><input type="date" id="rex-fim" value="'+it.fimS+'" onchange="rexSetCustom()" style="width:auto;font-size:12px"></div>'
+      : '<div class="rex-nav"><button class="btn bg2b bsm bic" onclick="rexPasso(-1)" title="Período anterior">‹</button><b>'+rot+'</b><button class="btn bg2b bsm bic" onclick="rexPasso(1)" title="Próximo período">›</button></div>')+
+    '<span style="flex:1"></span><button class="btn bg2b bsm" onclick="rexImprimir()">Imprimir / PDF</button></div>';
+
+  // ── números ──
+  var k = function(l, v, s, cls){ return '<div class="ceo-k" style="cursor:default"><div class="l">'+l+'</div><div class="v'+(cls?' '+cls:'')+'">'+v+'</div><div class="s">'+s+'</div></div>'; };
+  h += '<div class="ceo-kpis">'+
+    k('Vendido', fmt(vendido), obras.length+' obra(s) · '+(metros||0).toLocaleString('pt-BR')+' m')+
+    k('Lucro das obras', fmt(lucroObras), 'margem de '+pct(lucroObras), lucroObras<0?'neg':'')+
+    k('Lucro líquido', fmt(lucroLiq), 'margem líquida de '+pct(lucroLiq)+' (DRE)', lucroLiq<0?'neg':'')+
+    k('Recebido', fmt(recebido), recs.length+' recebimento(s)')+
+    k('Pago', fmt(pago), pags.length+' pagamento(s)')+
+    k('Resultado de caixa', fmt(resCaixa), 'recebido − pago', resCaixa<0?'neg':'')+
+    k('Ticket médio', obras.length ? fmt(vendido/obras.length) : '—', 'por obra')+
+    k('Orçamentos aprovados', oAp.length+' de '+oEnv.length, oEnv.length ? Math.round(oAp.length/oEnv.length*100)+'% de conversão · '+ceoFmtCurto(ceoSoma(oAp, function(o){ return o.valorSemNota; })) : 'nenhum enviado')+
+  '</div>';
+
+  var card = function(tit, sub, corpo, leg, cls){ return '<div class="ceo-chart rex-c'+(cls?' '+cls:'')+'"><div class="rex-ct"><b>'+tit+'</b><span>'+sub+'</span></div>'+(leg||'')+corpo+'<div class="ceo-tip"></div></div>'; };
+
+  // ── 1. O que foi vendido ──
+  h += '<div class="rex-sec">O que foi vendido</div><div class="rex-grid">';
+  h += card('Vendas por mês', janela,
+    rexColunas(rotM, [{nome:'Vendido', cor:'var(--s1)', valores:tipM(function(m){ return m.vend; })}], eixoR,
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>Vendido: <b>'+fmt(m.vend)+'</b><br>'+m.nObras+' obra(s) · '+Math.round(m.metros).toLocaleString('pt-BR')+' m<br>Lucro: <b class="'+(m.lucro<0?'neg':'')+'">'+fmt(m.lucro)+'</b>'; })));
+  h += card('Metros vendidos por mês', janela,
+    rexColunas(rotM, [{nome:'Metros', cor:'var(--s1)', valores:tipM(function(m){ return m.metros; })}], function(v){ return Math.round(v).toLocaleString('pt-BR'); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>'+Math.round(m.metros).toLocaleString('pt-BR')+' m em '+m.nObras+' obra(s)'; })));
+  h += '</div>';
+  // tabela de obras
+  h += '<div class="ceo-chart rex-c rex-tab"><div class="rex-ct"><b>Obras do período</b><span>'+obras.length+' obra(s) · '+rot+'</span></div>';
+  if(obras.length){
+    h += '<div class="tw"><table><thead><tr><th>Cliente</th><th>Início</th><th class="r">Metros</th><th class="r">Vendido</th><th class="r">Custo</th><th class="r">Lucro</th><th class="r">Margem</th><th>Situação</th></tr></thead><tbody>'+
+      obras.map(function(o){ var c = custoObra(o), v = Number(o.valor)||0, l = v - c, mg = v > 0 ? l/v*100 : null;
+        return '<tr><td class="tb">'+esc(o.cliente||o.local||'—')+(o.local&&o.cliente?'<div style="font-size:10.5px;color:var(--text3);font-weight:400">'+esc(o.local)+'</div>':'')+'</td><td>'+fd(o.inicio)+'</td><td class="r">'+((Number(o.metros)||0)?Number(o.metros).toLocaleString('pt-BR'):'—')+'</td>'+
+          '<td class="r tm">'+fmt(v)+'</td><td class="r tm">'+fmt(c)+'</td><td class="r tm'+(l<0?' neg':'')+'">'+fmt(l)+'</td><td class="r'+(mg!==null&&mg<20?' neg':'')+'">'+(mg===null?'—':mg.toFixed(1).replace('.',',')+'%')+'</td>'+
+          '<td style="font-size:11px;color:var(--text3)">'+({andamento:'Em andamento', concluida:'Concluída', orcamento:'Orçamento'}[o.status]||o.status||'')+'</td></tr>'; }).join('')+
+      '<tr class="rex-tot"><td>Total</td><td></td><td class="r">'+(metros||0).toLocaleString('pt-BR')+'</td><td class="r tm">'+fmt(vendido)+'</td><td class="r tm">'+fmt(custoObras)+'</td><td class="r tm'+(lucroObras<0?' neg':'')+'">'+fmt(lucroObras)+'</td><td class="r">'+pct(lucroObras)+'</td><td></td></tr>'+
+      '</tbody></table></div>';
+  } else h += '<div class="rex-vazio">Nenhuma obra iniciada no período.</div>';
+  h += '</div>';
+  // lucro por obra + produtos
+  h += '<div class="rex-grid">';
+  h += card('Lucro por obra', 'maiores e menores', rexHBar(obras.map(function(o){ var c = custoObra(o), v = Number(o.valor)||0; return {nome:o.cliente||o.local||'Obra', valor:v-c, extra:'margem '+(v>0?((v-c)/v*100).toFixed(1).replace('.',','):'—')+'%'}; })
+      .sort(function(a,b){ return b.valor-a.valor; }).slice(0, 12), fmt));
+  h += card('Produtos que saíram nas obras', 'quantidade e custo lançado',
+    produtos.length ? '<div class="rex-prod">'+produtos.slice(0, 14).map(function(p){
+      return '<div><span class="n">'+esc(p.nome)+'</span><span class="q">'+(p.qtd ? (Math.round(p.qtd*100)/100).toLocaleString('pt-BR')+' '+esc(p.und||'') : '')+'</span><span class="v">'+fmt(p.custo)+'</span></div>'; }).join('')+'</div>'
+      : '<div class="rex-vazio">Nenhum material lançado nas obras do período.</div>');
+  h += '</div>';
+  if(avulsas.length){
+    h += '<div class="ceo-chart rex-c rex-tab"><div class="rex-ct"><b>Vendas sem obra</b><span>recebimentos que não estão ligados a uma obra · '+fmt(ceoSoma(avulsas))+'</span></div>'+
+      '<div class="tw"><table><thead><tr><th>Data</th><th>Cliente</th><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>'+
+      avulsas.sort(function(a,b){ return String(a.dataRec||a.data).localeCompare(String(b.dataRec||b.data)); }).map(function(r){ return '<tr><td>'+fd(r.dataRec||r.data)+'</td><td class="tb">'+esc(recCliente(r))+'</td><td>'+esc(r.desc||'—')+'</td><td class="r tm">'+fmt(r.valor)+'</td></tr>'; }).join('')+
+      '</tbody></table></div></div>';
+  }
+
+  // ── 2. Resultado (DRE) ──
+  var linha = function(l, v, forte, cls, sub){ return '<div class="rex-dre-l'+(forte?' f':'')+'"><span>'+l+(sub?'<em>'+sub+'</em>':'')+'</span><b class="'+(cls||'')+'">'+fmt(v)+'</b></div>'; };
+  h += '<div class="rex-sec">Resultado (DRE)</div><div class="rex-grid">';
+  h += '<div class="ceo-chart rex-c"><div class="rex-ct"><b>DRE gerencial</b><span>'+rot+'</span></div><div class="rex-dre">'+
+    linha('(+) Vendas das obras', vendido, true)+
+    linha('(−) Material das obras', -custoMat, false, '', pct(custoMat))+
+    linha('(−) Mão de obra das obras (diárias)', -custoMO, false, '', pct(custoMO))+
+    (custoAvulso > 0 ? linha('(−) Outros custos diretos pagos', -custoAvulso, false, '', pct(custoAvulso)) : '')+
+    linha('(=) Lucro bruto', lucroBruto, true, lucroBruto<0?'neg':'', 'margem '+pct(lucroBruto))+
+    linha('(−) Despesas fixas pagas', -despFixa, false, '', pct(despFixa))+
+    linha('(−) Despesas variáveis pagas', -despVar, false, '', pct(despVar))+
+    (prolabore > 0 ? linha('(−) Pró-labore', -prolabore, false, '', pct(prolabore)) : '')+
+    linha('(=) Lucro líquido', lucroLiq, true, lucroLiq<0?'neg':'', 'margem '+pct(lucroLiq))+
+    '<div class="rex-vazio" style="padding:8px 0 0">Vendas e custos das obras iniciadas no período; despesas pelo que foi pago no período.</div></div><div class="ceo-tip"></div></div>';
+  var cTop = cats.slice(0, 9), cResto = cats.slice(9).reduce(function(s,c){ return s+c.valor; }, 0);
+  if(cResto > 0) cTop.push({nome:'Outras', valor:cResto});
+  h += card('Para onde foi o dinheiro', 'pagamentos por categoria · '+fmt(pago), rexHBar(cTop, fmt));
+  h += '</div>';
+
+  // ── 3. Caixa ──
+  h += '<div class="rex-sec">Caixa</div><div class="rex-grid">';
+  h += card('Entradas e saídas', janela,
+    rexColunas(rotM, [{nome:'Entradas', cor:'var(--s1)', valores:tipM(function(m){ return m.e; })},{nome:'Saídas', cor:'var(--s2)', valores:tipM(function(m){ return m.s; })}], eixoR,
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>Entradas: <b>'+fmt(m.e)+'</b><br>Saídas: <b>'+fmt(m.s)+'</b><br>Resultado: <b class="'+(m.e-m.s<0?'neg':'')+'">'+fmt(m.e-m.s)+'</b>'; })),
+    '<div class="ceo-leg"><span><i style="background:var(--s1)"></i>Entradas (recebido)</span><span><i style="background:var(--s2)"></i>Saídas (pago)</span></div>');
+  var top = function(arr, campo){ return arr.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0, 6); };
+  h += card('Maiores entradas e saídas', rot,
+    '<div class="rex-dupla"><div><div class="rex-mini">Recebimentos</div>'+(recs.length ? top(recs).map(function(r){ return '<div class="rex-li"><span>'+esc(recCliente(r))+'<em>'+fd(r.dataRec||r.data)+'</em></span><b>'+fmt(r.valor)+'</b></div>'; }).join('') : '<div class="rex-vazio">Nenhum.</div>')+'</div>'+
+    '<div><div class="rex-mini">Pagamentos</div>'+(pags.length ? top(pags).map(function(p){ return '<div class="rex-li"><span>'+esc(p.desc||p.categoria||'—')+'<em>'+fd(p.dataPag||p.venc)+'</em></span><b>'+fmt(p.valor)+'</b></div>'; }).join('') : '<div class="rex-vazio">Nenhum.</div>')+'</div></div>');
+  h += '</div>';
+
+  // ── 4. Fábrica e telas ──
+  var temPecas = meses.some(function(m){ return m.pecas > 0; });
+  h += '<div class="rex-sec">Fábrica e telas</div><div class="rex-grid">';
+  h += card('Telas retiradas do Edilson', janela,
+    rexColunas(rotM, [{nome:'m²', cor:'var(--s1)', valores:tipM(function(m){ return m.m2Tela; })}], function(v){ return Math.round(v).toLocaleString('pt-BR'); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>'+m.m2Tela.toFixed(1).replace('.',',')+' m²'; })));
+  h += card('Peças produzidas na fábrica', janela, temPecas ?
+    rexColunas(rotM, [{nome:'Peças', cor:'var(--s1)', valores:tipM(function(m){ return m.pecas; })}], function(v){ return Math.round(v); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>'+Math.round(m.pecas)+' peças'; })) :
+    '<div class="rex-vazio">Sem produção registrada nesses meses. Ela entra quando as masseiras e as peças são preenchidas ao confirmar o ponto.</div>');
+  h += '</div>';
+
+  // ── leitura do agente (só quando houver, ao fim) ──
+  var ch = rexChave(st), lt = rexLeitura(ch), ped = rexPedidos()[ch];
+  if(st.tipo !== 'P'){
+    h += '<div class="rex-sec">Leitura do agente</div><div class="rex-leitura">'+
+      (lt ? '<div class="ia-tit">'+esc(lt.titulo)+'</div><div class="ia-txt">'+iaTexto(lt.texto)+'</div>' : '<div class="ia-txt" style="color:var(--text3)">O agente Controller ainda não escreveu a leitura deste período.</div>')+
+      '<div class="rex-leitura-p"><span>'+(ped && !(lt && lt.criadoEm > ped.em) ? 'Pedida em '+fd(ped.em.slice(0,10))+'. Chega na próxima rodada do agente.' : (lt ? 'por '+esc(iaAgente(lt.agente).nome)+' · '+iaQuando(lt.criadoEm) : ''))+'</span>'+
+      '<button class="btn bg2b bsm" onclick="rexPedirLeitura()">'+(lt ? 'Pedir nova leitura' : 'Pedir leitura ao agente')+'</button></div></div>';
+  }
+  host.innerHTML = h;
+  host.querySelectorAll('.rex-c').forEach(rexLigarTips);
+};
+// a página tem só este relatório: os filtros e as abas antigas saem
+showRel = function(){ try{ rRelExec(); }catch(e){ console.error(e); } };
+aplicarFiltrosRel = function(){ try{ rRelExec(); }catch(e){ console.error(e); } };
 
 </script>
 </body>
