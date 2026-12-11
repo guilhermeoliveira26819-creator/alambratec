@@ -15462,7 +15462,7 @@ function cuPct(a,b){ return a>0 ? (b-a)/a*100 : 0; }
 function cuMediasFabrica(){
   var desde = cuDiasAtras(90);
   var todas = (db.producao_fabrica||[]).filter(function(p){ return p.data; });
-  var prods = todas.filter(function(p){ return p.data >= desde && !p.rapida; }).length
+  var prods = todas.filter(function(p){ return p.data >= desde && !p.rapida && !p.estimado; }).length
     ? todas.filter(function(p){ return p.data >= desde; })
     : todas;   // sem produção registrada nos últimos 90 dias: usa o histórico todo
   var periodo = prods === todas && todas.length
@@ -15479,7 +15479,7 @@ function cuMediasFabrica(){
   prods.forEach(function(p){
     var ms = Number(p.masseiras)||0;
     massTot += ms; pecasTot += Number(p.postesFeitos)||0;
-    if(p.rapida) return; // produção rápida não tem diária própria (a diária foi paga na obra)
+    if(p.rapida || p.estimado) return; // rápida não tem diária própria; estimada não tem diária registrada
     moTot += Number(p.moRateada)||0; massMO += ms;
   });
   var moMass = massMO > 0 ? moTot/massMO : 0;
