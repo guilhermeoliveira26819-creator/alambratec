@@ -981,19 +981,23 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
 
 .rp-t{width:100%;border-collapse:collapse;font-size:8.6pt;margin-bottom:5mm}
 .rp-t thead{display:table-header-group}
-.rp-t th{text-align:left;font-size:7.3pt;text-transform:uppercase;letter-spacing:.8px;color:#5E6475;font-weight:700;padding:2mm 2mm;border-bottom:1.5px solid #232B78}
+.rp-t thead tr{background:transparent !important;border:none}
+.rp-t th,.rp-t td{color:#1A1D2B !important;background:transparent;font-family:'DM Sans',sans-serif}
+.rp-t th{text-align:left;background:transparent !important;font-size:7.3pt;text-transform:uppercase;letter-spacing:.8px;color:#5E6475 !important;font-weight:700;padding:2mm 2mm;border-bottom:1.5px solid #232B78}
 .rp-t td{padding:1.8mm 2mm;border-bottom:1px solid #ECEEF3;vertical-align:top}
 .rp-t tr{break-inside:avoid;page-break-inside:avoid}
 .rp-t tbody tr:nth-child(even) td{background:#FAFAFD}
 .rp-t .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rp-t .tb{font-weight:600}
+.rp-t td.neg{color:#B3261E !important}
 .rp-t em{display:block;font-style:normal;font-weight:400;font-size:7.5pt;color:#8A8FA0}
 .rp-t .rp-tot td{font-weight:700;background:#EEF0F8 !important;border-top:1.5px solid #232B78;border-bottom:none}
 .rp-dre{font-size:10pt;max-width:150mm}
-.rp-dre td{padding:2.3mm 2mm}
+.rp-dre td{padding:1.9mm 2mm}
+.rp-dre .rp-dre-f td{color:#232B78 !important}
 .rp-dre .rp-dre-f td{font-weight:700;background:#EEF0F8 !important;color:#232B78}
 
-.rp-hb-l{display:grid;grid-template-columns:38% 1fr auto;gap:2.5mm;align-items:center;padding:1.3mm 0;border-bottom:1px solid #F0F1F5;font-size:8.6pt}
+.rp-hb-l{display:grid;grid-template-columns:38% 1fr auto;gap:2.5mm;align-items:center;padding:1mm 0;border-bottom:1px solid #F0F1F5;font-size:8.6pt}
 .rp-hb-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp-hb-n em{font-style:normal;color:#8A8FA0;font-size:7.5pt;display:block}
 .rp-hb-t{height:3.2mm;background:#F1F2F6;border-radius:1mm;overflow:hidden}
@@ -16712,7 +16716,8 @@ function rpDados(st){
 // ── gráficos para papel (SVG com cores fixas, rótulos de valor) ──
 function rpColunas(meses, series, o){
   o = o || {};
-  var W = 720, H = o.h || 230, pl = 46, pr = 8, pt = 22, pb = 26, n = meses.length;
+  var W = o.w || 720, H = o.h || 230, pl = 46, pr = 8, pt = 22, pb = 26, n = meses.length;
+  if(W < 500 && n > 7) o.rotulos = false;
   var max = 0; series.forEach(function(s){ s.vals.forEach(function(v){ if(v > max) max = v; }); });
   if(!(max > 0)) max = 1;
   var passo = Math.pow(10, Math.floor(Math.log10(max))), topo = Math.ceil(max/passo)*passo;
@@ -16850,8 +16855,8 @@ function rpPdfHtml(d){
     '<table class="rp-t"><thead><tr><th>Mês</th><th class="r">Obras</th><th class="r">Metros</th><th class="r">Vendido</th><th class="r">Lucro obras</th><th class="r">Margem</th><th class="r">Recebido</th><th class="r">Pago</th><th class="r">Saldo</th></tr></thead><tbody>'+linhas+
     '<tr class="rp-tot"><td>Total</td><td class="r">'+tot.n+'</td><td class="r">'+rpN(tot.met)+'</td><td class="r">'+rpR(tot.v)+'</td><td class="r'+(tot.l<0?' neg':'')+'">'+rpR(tot.l)+'</td><td class="r">'+(tot.v>0?rpP(tot.l/tot.v*100):'—')+'</td><td class="r">'+rpR(tot.e)+'</td><td class="r">'+rpR(tot.s)+'</td><td class="r'+(tot.e-tot.s<0?' neg':'')+'">'+rpR(tot.e-tot.s)+'</td></tr></tbody></table>'+
     '<div class="rp-2">'+
-      bloco('Metros vendidos por mês', rpN(d.metros)+' m no total', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.metros; })}], {h:210, eixo:function(v){ return rpN(v); }, rot:function(v){ return rpN(v); }}))+
-      bloco('Lucro das obras por mês', 'vendido − material − diárias', rpColunas(mm, [{cor:RP_COR.navy, vals:mm.map(function(m){ return Math.max(0, m.lucro); })}], {h:210}))+
+      bloco('Metros vendidos', rpN(d.metros)+' m no total', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.metros; })}], {w:360, h:230, eixo:function(v){ return rpN(v); }}))+
+      bloco('Lucro das obras', 'por mês', rpColunas(mm, [{cor:RP_COR.navy, vals:mm.map(function(m){ return Math.max(0, m.lucro); })}], {w:360, h:230}))+
     '</div>');
 
   // ── 3. obras ──
@@ -16872,7 +16877,7 @@ function rpPdfHtml(d){
   // ── 4. resultado (DRE) ──
   var D = d.dre;
   var lin = function(l, v, forte, sub){ return '<tr class="'+(forte?'rp-dre-f':'')+'"><td>'+l+'</td><td class="r">'+(sub||'')+'</td><td class="r'+(v<0&&forte?' neg':'')+'">'+rpR(v)+'</td></tr>'; };
-  var cTop = d.cats.slice(0, 10), cResto = d.cats.slice(10).reduce(function(s,c){ return s+c.valor; }, 0);
+  var cTop = d.cats.slice(0, 8), cResto = d.cats.slice(8).reduce(function(s,c){ return s+c.valor; }, 0);
   if(cResto > 0) cTop.push({nome:'Outras categorias', valor:cResto});
   h += pg('Resultado', 'Resultado (DRE)', 'Quanto sobrou do que foi vendido. Vendas e custos das obras iniciadas no período; despesas pelo que foi pago no período.',
     '<table class="rp-t rp-dre"><thead><tr><th></th><th class="r">% do vendido</th><th class="r">Valor</th></tr></thead><tbody>'+
@@ -16890,8 +16895,8 @@ function rpPdfHtml(d){
       rpBarras(cTop.map(function(c){ return {nome:c.nome, valor:c.valor, extra: d.pago>0 ? rpP(c.valor/d.pago*100) : ''}; }), {cor:RP_COR.s2})));
 
   // ── 5. caixa ──
-  var topR = d.recs.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0,8);
-  var topP = d.pags.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0,8);
+  var topR = d.recs.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0,6);
+  var topP = d.pags.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0,6);
   var li = function(n, dt, v){ return '<div class="rp-li"><span>'+esc(n)+'<em>'+fd(dt)+'</em></span><b>'+rpR(v)+'</b></div>'; };
   h += pg('Caixa', 'Caixa', 'O dinheiro que de fato entrou e saiu no período.',
     '<div class="rp-ks rp-ks3">'+
@@ -16900,8 +16905,8 @@ function rpPdfHtml(d){
       kpi('Sobrou no caixa', rpR(d.caixa), 'entrou − saiu', d.caixa<0?'neg':'')+
     '</div>'+
     bloco('Entradas e saídas por mês', '<i class="rp-lg" style="background:'+RP_COR.s1+'"></i>Entradas <i class="rp-lg" style="background:'+RP_COR.s2+'"></i>Saídas',
-      rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.e; })}, {cor:RP_COR.s2, vals:mm.map(function(m){ return m.s; })}], {h:210}))+
-    bloco('Caixa acumulado', 'quanto sobrou somando os meses, do início do período até cada mês', rpLinha(mm, mm.map(function(m){ return m.futuro ? null : m.acum; }), {h:180}))+
+      rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.e; })}, {cor:RP_COR.s2, vals:mm.map(function(m){ return m.s; })}], {h:180}))+
+    bloco('Caixa acumulado', 'quanto sobrou somando os meses, do início do período até cada mês', rpLinha(mm, mm.map(function(m){ return m.futuro ? null : m.acum; }), {h:150}))+
     '<div class="rp-2">'+
       bloco('Maiores entradas', '', topR.length ? topR.map(function(r){ return li(recCliente(r), r.dataRec||r.data, r.valor); }).join('') : '<div class="rp-vazio">Nenhuma.</div>')+
       bloco('Maiores saídas', '', topP.length ? topP.map(function(p){ return li(p.desc||p.categoria||'—', p.dataPag||p.venc, p.valor); }).join('') : '<div class="rp-vazio">Nenhuma.</div>')+
@@ -16916,8 +16921,8 @@ function rpPdfHtml(d){
       kpi('Material nas obras', rpR(D.custoMat), pctV(D.custoMat)+' do vendido')+
     '</div>'+
     '<div class="rp-2">'+
-      bloco('Telas por mês', 'm² retirados', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.m2Tela; })}], {h:200, eixo:function(v){ return rpN(v); }, rot:function(v){ return rpN(v); }}))+
-      bloco('Peças por mês', d.pecasEst ? 'parte dos meses é estimada' : 'peças feitas', rpColunas(mm, [{cor:RP_COR.navy, vals:mm.map(function(m){ return m.pecas; })}], {h:200, eixo:function(v){ return rpN(v); }, rot:function(v){ return rpN(v); }}))+
+      bloco('Telas por mês', 'm² retirados', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.m2Tela; })}], {w:360, h:230, eixo:function(v){ return rpN(v); }}))+
+      bloco('Peças por mês', d.pecasEst ? 'parte dos meses é estimada' : 'peças feitas', rpColunas(mm, [{cor:RP_COR.navy, vals:mm.map(function(m){ return m.pecas; })}], {w:360, h:230, eixo:function(v){ return rpN(v); }}))+
     '</div>'+
     (prods.length ? bloco('Materiais que mais saíram nas obras', 'por custo lançado',
       '<table class="rp-t"><thead><tr><th>Material</th><th class="r">Quantidade</th><th class="r">Obras</th><th class="r">Custo</th><th class="r">% do material</th></tr></thead><tbody>'+
@@ -16963,10 +16968,13 @@ function rexPdf(){
     '@bottom-right{content:counter(page);font:600 8pt "DM Sans",sans-serif;color:#8A8FA0}}'+
     '@page rpcapa{size:A4 portrait;margin:0}';
   document.head.appendChild(css);
+  var tema = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme','light');
   root.innerHTML = r.html;
   document.title = 'Alambratec - '+r.titulo;
   var volta = function(){
     root.innerHTML = ''; document.title = tituloAntes;
+    if(tema) document.documentElement.setAttribute('data-theme', tema); else document.documentElement.removeAttribute('data-theme');
     var c = document.getElementById('rp-page-css'); if(c) c.remove();
     window.removeEventListener('afterprint', volta);
   };
