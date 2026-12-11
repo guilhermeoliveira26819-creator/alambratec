@@ -926,6 +926,94 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
 @media(max-width:800px){.rex-grid{grid-template-columns:1fr}.rex-nav b{min-width:0}}
 .rex-print{font-family:'DM Sans',sans-serif;color:#111}
 .rex-print-h{font-size:13px;font-weight:600;margin-bottom:10px;color:#232B78}
+
+/* ═══ RELATÓRIO EM PDF (documento de apresentação) ═══ */
+.rp{font-family:'DM Sans',sans-serif;color:#1A1D2B;font-size:10pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp *{box-sizing:border-box}
+.rp .neg{color:#B3261E !important}
+.rp-capa{page:rpcapa;width:210mm;height:296mm;overflow:hidden;background:#232B78;color:#fff;position:relative;display:flex;flex-direction:column;padding:22mm 20mm 16mm;break-after:page;page-break-after:always}
+.rp-capa:before{content:"";position:absolute;right:-60mm;top:-40mm;width:170mm;height:170mm;border-radius:50%;background:#2E3A94;opacity:.55}
+.rp-capa:after{content:"";position:absolute;left:-40mm;bottom:-70mm;width:150mm;height:150mm;border-radius:50%;background:#1B2262;opacity:.7}
+.rp-capa > *{position:relative;z-index:1}
+.rp-capa-logo{background:#fff;border-radius:3mm;padding:5mm 7mm;align-self:flex-start}
+.rp-capa-logo img{height:20mm;display:block}
+.rp-capa-logo b{color:#232B78;font-size:22pt;letter-spacing:3px}
+.rp-capa-meio{margin-top:auto;margin-bottom:auto}
+.rp-capa-k{font-size:13pt;letter-spacing:4px;text-transform:uppercase;color:#C9CEF5;font-weight:600}
+.rp-capa-ano{font-size:96pt;font-weight:700;line-height:1;margin:4mm 0 5mm;letter-spacing:-2px}
+.rp-capa-sub{font-size:13pt;color:#DDE0F8;max-width:140mm}
+.rp-capa-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:16mm;border-top:1px solid rgba(255,255,255,.25)}
+.rp-capa-nums > div{padding:5mm 4mm 0 0}
+.rp-capa-nums span{display:block;font-size:8.5pt;text-transform:uppercase;letter-spacing:1.5px;color:#C9CEF5;margin-bottom:1.5mm}
+.rp-capa-nums b{font-size:15pt;font-weight:700}
+.rp-capa-pe{display:flex;justify-content:space-between;font-size:9pt;color:#C9CEF5;border-top:1px solid rgba(255,255,255,.25);padding-top:4mm}
+
+.rp-pg{page:rp;break-after:page;page-break-after:always}
+.rp-pg:last-child{break-after:auto;page-break-after:auto}
+.rp-top{display:flex;justify-content:space-between;font-size:8pt;color:#8A8FA0;text-transform:uppercase;letter-spacing:1.2px;padding-bottom:2.5mm;border-bottom:1px solid #E3E5EC;margin-bottom:6mm}
+.rp-top b{color:#232B78}
+.rp-h{display:flex;align-items:baseline;gap:4mm;margin-bottom:1.5mm}
+.rp-num{font-size:11pt;font-weight:700;color:#C47A35}
+.rp-h h2{font-size:21pt;font-weight:700;color:#232B78;margin:0;letter-spacing:-.3px}
+.rp-lead{color:#5E6475;font-size:10pt;margin:0 0 6mm;max-width:165mm}
+
+.rp-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-bottom:6mm}
+.rp-ks3{grid-template-columns:repeat(3,1fr)}
+.rp-k{background:#F4F5FA;border-radius:2.5mm;padding:3.5mm 4mm;border-left:1mm solid #3D4DB5;break-inside:avoid}
+.rp-k .l{font-size:7.5pt;text-transform:uppercase;letter-spacing:1px;color:#5E6475;font-weight:600}
+.rp-k .v{font-size:14.5pt;font-weight:700;color:#1A1D2B;margin:1mm 0 .5mm;white-space:nowrap}
+.rp-k .s{font-size:8pt;color:#5E6475}
+
+.rp-dest{border:1px solid #E3E5EC;border-radius:2.5mm;padding:4mm 5mm 3mm;margin-bottom:6mm;break-inside:avoid}
+.rp-dest-t{font-size:8pt;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:#C47A35;margin-bottom:2mm}
+.rp-dest ul{margin:0;padding-left:4.5mm}
+.rp-dest li{margin-bottom:1.6mm}
+.rp-dest b{color:#232B78}
+
+.rp-b{border:1px solid #E3E5EC;border-radius:2.5mm;padding:4mm 4.5mm;margin-bottom:5mm;break-inside:avoid;page-break-inside:avoid}
+.rp-bt{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;margin-bottom:3mm}
+.rp-bt b{font-size:11pt;color:#1A1D2B}
+.rp-bt span{font-size:8pt;color:#8A8FA0;text-align:right}
+.rp-2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.rp-2 > .rp-b{min-width:0}
+.rp-svg{width:100%;height:auto;display:block;font-family:'DM Sans',sans-serif}
+.rp-lg{display:inline-block;width:2.5mm;height:2.5mm;border-radius:.6mm;margin:0 1.2mm 0 3mm;vertical-align:-.2mm}
+
+.rp-t{width:100%;border-collapse:collapse;font-size:8.6pt;margin-bottom:5mm}
+.rp-t thead{display:table-header-group}
+.rp-t th{text-align:left;font-size:7.3pt;text-transform:uppercase;letter-spacing:.8px;color:#5E6475;font-weight:700;padding:2mm 2mm;border-bottom:1.5px solid #232B78}
+.rp-t td{padding:1.8mm 2mm;border-bottom:1px solid #ECEEF3;vertical-align:top}
+.rp-t tr{break-inside:avoid;page-break-inside:avoid}
+.rp-t tbody tr:nth-child(even) td{background:#FAFAFD}
+.rp-t .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rp-t .tb{font-weight:600}
+.rp-t em{display:block;font-style:normal;font-weight:400;font-size:7.5pt;color:#8A8FA0}
+.rp-t .rp-tot td{font-weight:700;background:#EEF0F8 !important;border-top:1.5px solid #232B78;border-bottom:none}
+.rp-dre{font-size:10pt;max-width:150mm}
+.rp-dre td{padding:2.3mm 2mm}
+.rp-dre .rp-dre-f td{font-weight:700;background:#EEF0F8 !important;color:#232B78}
+
+.rp-hb-l{display:grid;grid-template-columns:38% 1fr auto;gap:2.5mm;align-items:center;padding:1.3mm 0;border-bottom:1px solid #F0F1F5;font-size:8.6pt}
+.rp-hb-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-hb-n em{font-style:normal;color:#8A8FA0;font-size:7.5pt;display:block}
+.rp-hb-t{height:3.2mm;background:#F1F2F6;border-radius:1mm;overflow:hidden}
+.rp-hb-t i{display:block;height:100%;border-radius:1mm}
+.rp-hb-v{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.rp-li{display:flex;justify-content:space-between;gap:3mm;padding:1.5mm 0;border-bottom:1px solid #F0F1F5;font-size:8.6pt}
+.rp-li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-li em{font-style:normal;color:#8A8FA0;margin-left:2mm;font-size:7.5pt}
+.rp-li b{flex-shrink:0}
+.rp-vazio{color:#8A8FA0;font-size:9pt;padding:2mm 0}
+
+.rp-pts{margin:0 0 6mm;padding-left:6mm}
+.rp-pts li{margin-bottom:3mm;padding-left:1mm}
+.rp-pts b{color:#232B78}
+.rp-leit p{margin:0 0 2mm}
+.rp-leit ul{margin:0 0 2mm;padding-left:4.5mm}
+.rp-leit li{margin-bottom:1.2mm}
+.rp-nota-l{height:9mm;border-bottom:1px solid #D6D9E3}
+.rp-capa-ano.p{font-size:40pt;letter-spacing:0}
 @media print{
   .rex-print .ceo-kpis{grid-template-columns:repeat(4,1fr)!important}
   .rex-print .rex-grid{grid-template-columns:repeat(2,1fr)!important}
@@ -997,40 +1085,36 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
 <aside class="sb" id="sb">
   <div class="sb-logo"><div class="sb-logo-n">ALAMBRATEC</div><div class="sb-logo-s">Gestão 2.0</div></div>
   <nav class="sb-nav">
-    <div class="sb-sec">Visão Geral</div>
-    <div class="ni on" onclick="nav('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+    <div class="sb-sec">Início</div>
+    <div class="ni on" onclick="nav('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Painel</div>
     <div class="ni" onclick="nav('cal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendário</div>
-    <div class="sb-sec">Agentes IA</div>
-    <div class="ni" onclick="nav('agentes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/></svg>Central dos Agentes<span class="ni-badge" id="badge-ia" style="display:none">0</span></div>
-    <div class="sb-sec">Obras</div>
+    <div class="ni" onclick="nav('tarefas')" id="ni-tar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tarefas<span class="ni-badge" id="badge-tar" style="display:none">0</span></div>
+    <div class="ni" onclick="nav('metas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Metas</div>
+    <div class="sb-sec">Comercial</div>
+    <div class="ni" onclick="nav('orcamentos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Orçamentos<span class="ni-badge" id="badge-orc" style="display:none">0</span></div>
+    <div class="ni" onclick="nav('clientes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Clientes</div>
+    <div class="ni" onclick="nav('contratos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>Contratos<span class="ni-badge" id="badge-ct" style="display:none">0</span></div>
+    <div class="sb-sec">Obras e Equipe</div>
     <div class="ni" onclick="nav('obras')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Obras</div>
     <div class="ni" onclick="nav('plano')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg>Planejamento</div>
+    <div class="ni" onclick="nav('ponto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Ponto Diário</div>
+    <div class="ni" onclick="nav('colabs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Equipe</div>
+    <div class="ni" onclick="nav('folha')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Folha de Pagamento</div>
+    <div class="sb-sec">Fábrica</div>
+    <div class="ni" onclick="nav('producao')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>Produção</div>
+    <div class="ni" onclick="nav('estoque')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Estoque<span class="ni-badge" id="badge-est" style="display:none">0</span></div>
+    <div class="ni" onclick="nav('insumos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Custos</div>
+    <div class="ni" onclick="nav('forn')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Fornecedores</div>
     <div class="sb-sec">Financeiro</div>
     <div class="ni" onclick="nav('receber')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>A Receber<span class="ni-badge" id="badge-rec" style="display:none">0</span></div>
     <div class="ni" onclick="nav('recebidos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Recebidos</div>
     <div class="ni" onclick="nav('pagar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>A Pagar<span class="ni-badge" id="badge-pag" style="display:none">0</span></div>
     <div class="ni" onclick="nav('pagos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>Pagos</div>
     <div class="ni" onclick="nav('rel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Relatórios</div>
-    <div class="sb-sec">Cadastros</div>
-    <div class="ni" onclick="nav('clientes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Clientes</div>
-    <div class="ni" onclick="nav('insumos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Custos</div>
-    <div class="ni" onclick="nav('estoque')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Estoque<span class="ni-badge" id="badge-est" style="display:none">0</span></div>
-    <div class="ni" onclick="nav('forn')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Fornecedores</div>
-    <div class="ni" onclick="nav('metas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Metas</div>
-    <div class="sb-sec">Operacional</div>
-    <div class="ni" onclick="nav('producao')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>Produção Telas</div>
-    <div class="ni" onclick="nav('tarefas')" id="ni-tar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tarefas<span class="ni-badge" id="badge-tar" style="display:none">0</span></div>
-    <div class="sb-sec">Pessoas (RH)</div>
-    <div class="ni" onclick="nav('colabs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Equipe</div>
-    <div class="ni" onclick="nav('ponto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Ponto Diário</div>
-    <div class="ni" onclick="nav('folha')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Folha Pagamento</div>
-    <div class="sb-sec">Marketing</div>
+    <div class="sb-sec">Marketing e IA</div>
     <div class="ni" onclick="nav('marketing')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Marketing</div>
     <div class="ni" onclick="nav('instagram')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>Instagram<span class="ni-badge" id="badge-ig" style="display:none">0</span></div>
-    <div class="sb-sec">Comercial</div>
-    <div class="ni" onclick="nav('orcamentos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Orçamentos<span class="ni-badge" id="badge-orc" style="display:none">0</span></div>
-    <div class="sb-sec">Jurídico</div>
-    <div class="ni" onclick="nav('contratos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>Contratos<span class="ni-badge" id="badge-ct" style="display:none">0</span></div>
+    <div class="ni" onclick="nav('agentes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/></svg>Central dos Agentes<span class="ni-badge" id="badge-ia" style="display:none">0</span></div>
   </nav>
   <div class="sb-foot" style="flex-wrap:wrap;gap:6px">
     <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="sb-user" style="font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0"></span><button class="btn bg2b bsm" onclick="sairSistema()" title="Sair do sistema">Sair</button></div>
@@ -2469,7 +2553,7 @@ var COLS = ['obras','plano','colabs','clientes','insumos','rec','pag','forn','me
 var CORES_DARK  = ['#3987e5','#d95926','#199e70','#c98500','#d55181','#008300','#9085e9','#e66767'];
 var CORES_LIGHT = ['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#e34948'];
 var CORES = CORES_DARK;
-var TITULOS = {agentes:'Central dos Agentes',dash:'Dashboard',cal:'Calendário',obras:'Obras',plano:'Planejamento',receber:'A Receber',recebidos:'Recebidos',pagar:'A Pagar',pagos:'Pagos',rel:'Relatórios',clientes:'Clientes',colabs:'Equipe',insumos:'Custos',forn:'Fornecedores',metas:'Metas',tarefas:'Tarefas',folha:'Folha de Pagamento',producao:'Produção de Telas',estoque:'Controle de Estoque',marketing:'Marketing',instagram:'Instagram',ponto:'Ponto Diário'};
+var TITULOS = {agentes:'Central dos Agentes',dash:'Painel',cal:'Calendário',obras:'Obras',plano:'Planejamento',receber:'A Receber',recebidos:'Recebidos',pagar:'A Pagar',pagos:'Pagos',rel:'Relatórios',clientes:'Clientes',colabs:'Equipe',insumos:'Custos',forn:'Fornecedores',metas:'Metas',tarefas:'Tarefas',folha:'Folha de Pagamento',producao:'Produção',estoque:'Controle de Estoque',marketing:'Marketing',instagram:'Instagram',ponto:'Ponto Diário'};
 var loadedCols = 0;
 
 // LOGIN — senha pedida a cada abertura (sessão da aba) e bloqueio após 30 min sem uso.
@@ -11920,15 +12004,16 @@ function igMarcarUsoBanco(bancoId, postId){
       d.textContent = total; d.classList.toggle('tem', total > 0);
     });
   }
-  function abrirGrupoAtivo(){
-    var ativo = document.querySelector('.sb-nav .ni.on');
-    if(!ativo) return;
-    var el = ativo.previousElementSibling;
+  // área da tela aberta fica aberta; as outras recolhem (menu curto, principalmente no celular)
+  function grupoDe(ni){
+    var el = ni && ni.previousElementSibling;
     while(el && !el.classList.contains('sb-sec')) el = el.previousElementSibling;
-    if(el && el.classList.contains('fechado')){
-      aplicar(el, true);
-      var st = lerEstado(); st[el.dataset.grupo] = true; salvarEstado(st);
-    }
+    return el;
+  }
+  function abrirGrupoAtivo(){
+    var g = grupoDe(document.querySelector('.sb-nav .ni.on'));
+    document.querySelectorAll('.sb-nav .sb-grp').forEach(function(sec){ aplicar(sec, sec === g); });
+    atualizarAvisos();
   }
   function montar(){
     var st = lerEstado();
@@ -11939,12 +12024,10 @@ function igMarcarUsoBanco(bancoId, postId){
       sec.setAttribute('role','button'); sec.setAttribute('tabindex','0');
       sec.innerHTML = '<span>'+nome+'</span><span class="grp-dot"></span>'+
         '<svg class="grp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>';
-      var aberto = (nome in st) ? st[nome] : (nome === 'Visão Geral' || nome === 'Agentes IA');
-      aplicar(sec, aberto);
+      aplicar(sec, false);
       function alternar(){
         var abrir = sec.classList.contains('fechado');
-        aplicar(sec, abrir);
-        var s2 = lerEstado(); s2[nome] = abrir; salvarEstado(s2);
+        document.querySelectorAll('.sb-nav .sb-grp').forEach(function(o){ aplicar(o, o === sec ? abrir : false); });
         atualizarAvisos();
       }
       sec.addEventListener('click', alternar);
@@ -16231,7 +16314,7 @@ function rRelExec(){
     '<div class="cal-vis">'+tipoBtn('M','Mês')+tipoBtn('T','Trimestre')+tipoBtn('A','Ano')+'</div>'+
     '<div class="rex-nav"><button class="btn bg2b bsm bic" onclick="rexPasso(-1)" title="Período anterior">‹</button><b>'+d.rotulo+'</b><button class="btn bg2b bsm bic" onclick="rexPasso(1)" title="Próximo período">›</button></div>'+
     '<span style="flex:1"></span>'+
-    '<button class="btn bg2b bsm" onclick="rexImprimir()">Imprimir / PDF</button>'+
+    '<button class="btn bg2b bsm" onclick="rexImprimir()">Gerar PDF</button>'+
   '</div>';
   // números
   var k = function(rot, val, cls, atual, base1, base2, inverso){
@@ -16418,7 +16501,7 @@ rRelExec = function(){
     (st.tipo==='P'
       ? '<div class="rex-nav"><input type="date" id="rex-ini" value="'+it.iniS+'" onchange="rexSetCustom()" style="width:auto;font-size:12px"><span style="color:var(--text3)">até</span><input type="date" id="rex-fim" value="'+it.fimS+'" onchange="rexSetCustom()" style="width:auto;font-size:12px"></div>'
       : '<div class="rex-nav"><button class="btn bg2b bsm bic" onclick="rexPasso(-1)" title="Período anterior">‹</button><b>'+rot+'</b><button class="btn bg2b bsm bic" onclick="rexPasso(1)" title="Próximo período">›</button></div>')+
-    '<span style="flex:1"></span><button class="btn bg2b bsm" onclick="rexImprimir()">Imprimir / PDF</button></div>';
+    '<span style="flex:1"></span><button class="btn bg2b bsm" onclick="rexImprimir()">Gerar PDF</button></div>';
 
   // ── números ──
   var k = function(l, v, s, cls){ return '<div class="ceo-k" style="cursor:default"><div class="l">'+l+'</div><div class="v'+(cls?' '+cls:'')+'">'+v+'</div><div class="s">'+s+'</div></div>'; };
@@ -16535,6 +16618,363 @@ rRelExec = function(){
 // a página tem só este relatório: os filtros e as abas antigas saem
 showRel = function(){ try{ rRelExec(); }catch(e){ console.error(e); } };
 aplicarFiltrosRel = function(){ try{ rRelExec(); }catch(e){ console.error(e); } };
+
+
+// ══════════════════════════════════════════════════════════════
+// RELATÓRIO EM PDF — documento de apresentação (dez/2026)
+// Capa, números do período, vendas mês a mês, obras, DRE, caixa, fábrica,
+// leitura do agente e pontos para conversar. Só leitura: nada aqui grava no banco.
+// ══════════════════════════════════════════════════════════════
+var RP_COR = {navy:'#232B78', s1:'#3D4DB5', s2:'#C47A35', tinta:'#1A1D2B', sub:'#5E6475', linha:'#E3E5EC', fundo:'#F4F5FA', neg:'#B3261E'};
+function rpR(v){ v = Math.round(Number(v)||0); return (v<0?'− ':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR'); }
+function rpN(v, c){ return (Number(v)||0).toLocaleString('pt-BR', {maximumFractionDigits: c===undefined ? 0 : c}); }
+function rpP(v){ return (v===null || v===undefined || !isFinite(v)) ? '—' : v.toFixed(1).replace('.',',')+'%'; }
+function rpMes(ms){ var m = MESES_LONGOS[+ms.slice(5,7)-1]; return m.charAt(0).toUpperCase()+m.slice(1); }
+function rpMesC(ms){ var m = MESES_CURTOS[+ms.slice(5,7)-1]; return m.charAt(0).toUpperCase()+m.slice(1); }
+function rpCurto(v){
+  var a = Math.abs(v), s = v < 0 ? '−' : '';
+  if(a >= 1000000) return s+(a/1000000).toFixed(2).replace('.',',')+' mi';
+  if(a >= 1000) return s+Math.round(a/1000)+' mil';
+  return s+Math.round(a);
+}
+
+function rpDados(st){
+  var it = rexIntervalo(st), hoje = tod();
+  var noPer = function(dt){ return rexNoPer(dt, it); };
+  var custoObra = function(o){ return (Number(o.custoItens)||0)+(Number(o.custoMO)||0); };
+  var obras = db.obras.filter(function(o){ return noPer(o.inicio); }).sort(function(a,b){ return String(a.inicio).localeCompare(String(b.inicio)); });
+  var vendido = ceoSoma(obras), custoObras = ceoSoma(obras, custoObra), lucroObras = vendido - custoObras;
+  var metros = ceoSoma(obras, function(o){ return o.metros; });
+  var recs = db.rec.filter(function(r){ return r.status==='recebido' && noPer(r.dataRec||r.data); });
+  var pags = db.pag.filter(function(p){ return p.status==='pago' && noPer(p.dataPag||p.venc); });
+  var recebido = ceoSoma(recs), pago = ceoSoma(pags);
+  // DRE (mesmo critério da tela de Relatórios)
+  var custoMat = ceoSoma(obras, function(o){ return o.custoItens; }), custoMO = ceoSoma(obras, function(o){ return o.custoMO; });
+  var ids = {}; obras.forEach(function(o){ ids[o.id] = true; });
+  var sem = function(f){ return pags.filter(f).reduce(function(s,p){ return s+(Number(p.valor)||0); }, 0); };
+  var custoAvulso = sem(function(p){ return p.classif==='direto' && p.origemFolha!==true && !ids[p.obraVinculada]; });
+  var despFixa = sem(function(p){ return (p.classif||'fixa')==='fixa' && p.origemFolha!==true; });
+  var despVar = sem(function(p){ return p.classif==='variavel' && p.origemFolha!==true; });
+  var prolabore = sem(function(p){ return p.classif==='prolabore' && p.origemFolha!==true; });
+  var lucroBruto = vendido - custoObras - custoAvulso, lucroLiq = lucroBruto - despFixa - despVar - prolabore;
+  // despesas por categoria
+  var cat = {}; pags.forEach(function(p){ var c = p.categoria || 'Sem categoria'; cat[c] = (cat[c]||0) + (Number(p.valor)||0); });
+  var cats = Object.keys(cat).map(function(c){ return {nome:c, valor:cat[c]}; }).sort(function(a,b){ return b.valor-a.valor; });
+  // clientes
+  var cli = {};
+  obras.forEach(function(o){ var n = String(o.cliente||o.local||'Sem nome').trim(), k = n.toLowerCase(); var c = cli[k] = cli[k] || {nome:n, valor:0, obras:0, metros:0}; c.valor += Number(o.valor)||0; c.obras++; c.metros += Number(o.metros)||0; });
+  var clientes = Object.keys(cli).map(function(k){ return cli[k]; }).sort(function(a,b){ return b.valor-a.valor; });
+  // produtos que saíram nas obras
+  var prod = {};
+  obras.forEach(function(o){ (o.lancs||[]).forEach(function(l){
+    var n = String(l.nome||'').trim(); if(!n) return;
+    var k = n.toLowerCase()+'|'+(l.und||''), p = prod[k] = prod[k] || {nome:n, und:l.und||'', qtd:0, custo:0, obras:{}};
+    p.qtd += Number(l.qtd)||0; p.custo += Number(l.tot)||0; p.obras[o.id] = 1;
+  }); });
+  var produtos = Object.keys(prod).map(function(k){ var p = prod[k]; p.nObras = Object.keys(p.obras).length; return p; })
+    .filter(function(p){ return p.custo > 0.5 || p.qtd > 0; }).sort(function(a,b){ return b.custo-a.custo; });
+  // orçamentos
+  var orcs = (db.orcamentos||[]).filter(function(o){ return noPer(o.data); });
+  var oEnv = orcs.filter(function(o){ return o.status && o.status!=='rascunho'; }), oAp = orcs.filter(function(o){ return o.status==='aprovado'; });
+  // meses
+  var mesesTodos = rexMesesDoPeriodo(st);
+  var cum = 0;
+  var meses = mesesTodos.map(function(ms){
+    var p = rexMesPer(ms), ob = db.obras.filter(function(o){ return rexNoPer(o.inicio, p); });
+    var e = ceoSoma(db.rec.filter(function(r){ return r.status==='recebido' && rexNoPer(r.dataRec||r.data, p); }));
+    var s = ceoSoma(db.pag.filter(function(x){ return x.status==='pago' && rexNoPer(x.dataPag||x.venc, p); }));
+    var dentro = ms >= it.iniS.slice(0,7) && ms <= it.fimS.slice(0,7);
+    if(dentro) cum += e - s;
+    var fab = (db.producao_fabrica||[]).filter(function(x){ return rexNoPer(x.data, p); });
+    return {ms:ms, rot:rpMesC(ms), nome:rpMes(ms), dentro:dentro, futuro: p.iniS > hoje,
+      vend:ceoSoma(ob), lucro:ceoSoma(ob) - ceoSoma(ob, custoObra), nObras:ob.length, metros:ceoSoma(ob, function(o){ return o.metros; }),
+      e:e, s:s, saldo:e-s, acum: dentro ? cum : null,
+      m2Tela:ceoSoma((db.producao||[]).filter(function(x){ return x.tipo!=='deposito' && x.status==='concluido' && rexNoPer(x.dataRetirada||x.dataEnvio, p); }), function(x){ return x.m2Entregue; }),
+      pecas:ceoSoma(fab, function(x){ return x.postesFeitos; }), pecasEst: fab.some(function(x){ return x.estimado; })};
+  });
+  var mesesPer = meses.filter(function(m){ return m.dentro && !m.futuro; });
+  // o que ainda está em aberto hoje (fotografia do dia em que o relatório foi gerado)
+  var aReceber = db.rec.filter(function(r){ return r.status!=='recebido'; });
+  var aPagar = db.pag.filter(function(p){ return p.status!=='pago'; });
+  var atrasadoRec = aReceber.filter(function(r){ return r.status==='atrasado' || (r.data && r.data < hoje); });
+  return {st:st, it:it, rot:rexRotulo(st), hoje:hoje, obras:obras, vendido:vendido, custoObras:custoObras, lucroObras:lucroObras, metros:metros,
+    recs:recs, pags:pags, recebido:recebido, pago:pago, caixa:recebido-pago,
+    dre:{vendido:vendido, custoMat:custoMat, custoMO:custoMO, custoAvulso:custoAvulso, lucroBruto:lucroBruto, despFixa:despFixa, despVar:despVar, prolabore:prolabore, lucroLiq:lucroLiq},
+    cats:cats, clientes:clientes, produtos:produtos,
+    orc:{env:oEnv.length, ap:oAp.length, rec:orcs.filter(function(o){ return o.status==='recusado'; }).length, valorAp:ceoSoma(oAp, function(o){ return o.valorSemNota; }), conv: oEnv.length ? oAp.length/oEnv.length*100 : null},
+    meses:meses, mesesPer:mesesPer, custoObra:custoObra,
+    outrasEnt: recs.filter(function(r){ return !!r.naoOperacional; }),
+    aReceber:ceoSoma(aReceber), nAReceber:aReceber.length, atrasado:ceoSoma(atrasadoRec), nAtrasado:atrasadoRec.length, aPagar:ceoSoma(aPagar), nAPagar:aPagar.length,
+    m2Tela: ceoSoma(mesesPer, function(m){ return m.m2Tela; }), pecas: ceoSoma(mesesPer, function(m){ return m.pecas; }), pecasEst: mesesPer.some(function(m){ return m.pecasEst; }),
+    leitura: rexLeitura(rexChave(st))};
+}
+
+// ── gráficos para papel (SVG com cores fixas, rótulos de valor) ──
+function rpColunas(meses, series, o){
+  o = o || {};
+  var W = 720, H = o.h || 230, pl = 46, pr = 8, pt = 22, pb = 26, n = meses.length;
+  var max = 0; series.forEach(function(s){ s.vals.forEach(function(v){ if(v > max) max = v; }); });
+  if(!(max > 0)) max = 1;
+  var passo = Math.pow(10, Math.floor(Math.log10(max))), topo = Math.ceil(max/passo)*passo;
+  if(topo/passo <= 3) { passo /= 2; topo = Math.ceil(max/passo)*passo; }
+  var y = function(v){ return pt + (H-pt-pb) * (1 - v/topo); };
+  var gw = (W-pl-pr)/n, ns = series.length, bw = Math.min(34, (gw*0.7)/ns), gap = 2;
+  var g = '<svg viewBox="0 0 '+W+' '+H+'" class="rp-svg" xmlns="http://www.w3.org/2000/svg">';
+  for(var t = 0; t <= topo + 1e-9; t += passo){
+    g += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="'+(t===0?'#9AA0B2':RP_COR.linha)+'" stroke-width="1"/>'+
+      '<text x="'+(pl-6)+'" y="'+(y(t)+3.5)+'" text-anchor="end" font-size="9.5" fill="'+RP_COR.sub+'">'+(o.eixo ? o.eixo(t) : rpCurto(t))+'</text>';
+  }
+  meses.forEach(function(m, i){
+    var cx = pl + gw*i + gw/2, x0 = cx - (ns*bw + (ns-1)*gap)/2;
+    series.forEach(function(s, j){
+      var v = s.vals[i] || 0, x = x0 + j*(bw+gap), yy = y(Math.max(0, v)), hh = y(0) - yy;
+      var fora = m.dentro === false;
+      if(hh > 0) g += '<path d="M'+x+','+y(0)+' V'+(yy+Math.min(3,hh))+' Q'+x+','+yy+' '+(x+Math.min(3,bw/2))+','+yy+' H'+(x+bw-Math.min(3,bw/2))+' Q'+(x+bw)+','+yy+' '+(x+bw)+','+(yy+Math.min(3,hh))+' V'+y(0)+' Z" fill="'+s.cor+'" opacity="'+(fora?0.35:1)+'"/>';
+      if(o.rotulos !== false && v > 0 && ns === 1) g += '<text x="'+(x+bw/2)+'" y="'+(yy-5)+'" text-anchor="middle" font-size="9.5" font-weight="600" fill="'+RP_COR.tinta+'">'+(o.rot ? o.rot(v) : rpCurto(v))+'</text>';
+    });
+    g += '<text x="'+cx+'" y="'+(H-9)+'" text-anchor="middle" font-size="10" fill="'+(m.dentro===false?'#A6AAB8':RP_COR.sub)+'">'+m.rot+'</text>';
+  });
+  return g + '</svg>';
+}
+function rpLinha(meses, vals, o){
+  o = o || {};
+  var W = 720, H = o.h || 200, pl = 46, pr = 14, pt = 20, pb = 26, n = meses.length;
+  var ok = vals.filter(function(v){ return v !== null; });
+  var mn = Math.min(0, Math.min.apply(null, ok)), mx = Math.max(0, Math.max.apply(null, ok));
+  if(mx === mn) mx = mn + 1;
+  var passo = Math.pow(10, Math.floor(Math.log10(mx - mn))); if((mx-mn)/passo <= 3) passo /= 2;
+  var lo = Math.floor(mn/passo)*passo, hi = Math.ceil(mx/passo)*passo;
+  var y = function(v){ return pt + (H-pt-pb) * (1 - (v-lo)/(hi-lo)); }, gw = (W-pl-pr)/n, x = function(i){ return pl + gw*i + gw/2; };
+  var g = '<svg viewBox="0 0 '+W+' '+H+'" class="rp-svg" xmlns="http://www.w3.org/2000/svg">';
+  for(var t = lo; t <= hi + 1e-9; t += passo){
+    g += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="'+(Math.abs(t)<1e-9?'#9AA0B2':RP_COR.linha)+'" stroke-width="1"/>'+
+      '<text x="'+(pl-6)+'" y="'+(y(t)+3.5)+'" text-anchor="end" font-size="9.5" fill="'+RP_COR.sub+'">'+rpCurto(t)+'</text>';
+  }
+  var pts = []; vals.forEach(function(v, i){ if(v !== null) pts.push([x(i), y(v), v]); });
+  if(pts.length){
+    g += '<path d="M'+pl+','+y(0)+' '+pts.map(function(p){ return 'L'+p[0]+','+p[1]; }).join(' ')+' L'+pts[pts.length-1][0]+','+y(0)+' Z" fill="'+RP_COR.s1+'" opacity="0.08"/>';
+    g += '<polyline points="'+pts.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" fill="none" stroke="'+RP_COR.s1+'" stroke-width="2.2" stroke-linejoin="round"/>';
+    pts.forEach(function(p, i){
+      g += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="#fff" stroke="'+(p[2]<0?RP_COR.neg:RP_COR.s1)+'" stroke-width="2"/>';
+      if(i === pts.length-1 || pts.length <= 7) g += '<text x="'+p[0]+'" y="'+(p[1]-8)+'" text-anchor="middle" font-size="9.5" font-weight="600" fill="'+(p[2]<0?RP_COR.neg:RP_COR.tinta)+'">'+rpCurto(p[2])+'</text>';
+    });
+  }
+  meses.forEach(function(m, i){ g += '<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle" font-size="10" fill="'+RP_COR.sub+'">'+m.rot+'</text>'; });
+  return g + '</svg>';
+}
+function rpBarras(itens, o){
+  o = o || {};
+  var max = Math.max.apply(null, itens.map(function(i){ return Math.abs(i.valor); }).concat([1]));
+  return '<div class="rp-hb">'+itens.map(function(i){
+    var w = Math.max(0.5, Math.abs(i.valor)/max*100);
+    return '<div class="rp-hb-l"><div class="rp-hb-n">'+esc(i.nome)+(i.extra?'<em>'+esc(i.extra)+'</em>':'')+'</div>'+
+      '<div class="rp-hb-t"><i style="width:'+w.toFixed(1)+'%;background:'+(i.valor<0?RP_COR.neg:(o.cor||RP_COR.s1))+'"></i></div>'+
+      '<div class="rp-hb-v'+(i.valor<0?' neg':'')+'">'+(o.fmt ? o.fmt(i.valor) : rpR(i.valor))+'</div></div>';
+  }).join('')+'</div>';
+}
+
+function rpPdfHtml(d){
+  var anual = d.st.tipo === 'A';
+  var titulo = anual ? 'Fechamento de '+d.st.ano : 'Relatório · '+d.rot;
+  var ateHoje = d.it.fimS > d.hoje;
+  var nPg = 0;
+  var pg = function(secao, h2, lead, corpo){
+    nPg++;
+    return '<section class="rp-pg"><div class="rp-top"><span><b>ALAMBRATEC</b> · '+esc(titulo)+'</span><span>'+esc(secao)+'</span></div>'+
+      '<div class="rp-h"><span class="rp-num">'+String(nPg).padStart(2,'0')+'</span><h2>'+h2+'</h2></div>'+
+      (lead ? '<p class="rp-lead">'+lead+'</p>' : '')+corpo+'</section>';
+  };
+  var kpi = function(l, v, s, cls){ return '<div class="rp-k"><div class="l">'+l+'</div><div class="v'+(cls?' '+cls:'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; };
+  var bloco = function(t, sub, corpo, cls){ return '<div class="rp-b'+(cls?' '+cls:'')+'"><div class="rp-bt"><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+corpo+'</div>'; };
+  var pctV = function(v){ return d.vendido > 0 ? rpP(v/d.vendido*100) : '—'; };
+  var mg = d.vendido > 0 ? d.lucroObras/d.vendido*100 : null;
+  var mp = d.mesesPer, mm = d.meses;
+  var comVenda = mp.filter(function(m){ return m.vend > 0; });
+  var melhor = comVenda.slice().sort(function(a,b){ return b.vend-a.vend; })[0];
+  var pior = comVenda.slice().sort(function(a,b){ return a.vend-b.vend; })[0];
+  var maiorObra = d.obras.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); })[0];
+  var lucroOb = d.obras.map(function(o){ var c = d.custoObra(o), v = Number(o.valor)||0; return {o:o, nome:o.cliente||o.local||'Obra', v:v, c:c, l:v-c, mg: v>0 ? (v-c)/v*100 : null}; });
+  var top3 = d.clientes.slice(0,3), top3v = ceoSoma(top3);
+
+  // ── capa ──
+  var h = '<section class="rp-capa">'+
+    '<div class="rp-capa-logo">'+(typeof ORC_ASSETS!=='undefined' && ORC_ASSETS.logo ? '<img src="'+ORC_ASSETS.logo+'" alt="ALAMBRATEC">' : '<b>ALAMBRATEC</b>')+'</div>'+
+    '<div class="rp-capa-meio">'+
+      '<div class="rp-capa-k">'+(anual ? 'Fechamento do ano' : 'Relatório de resultados')+'</div>'+
+      '<div class="rp-capa-ano'+(anual?'':' p')+'">'+(anual ? d.st.ano : esc(d.rot))+'</div>'+
+      '<div class="rp-capa-sub">Vendas, obras, resultado, caixa e fábrica'+(anual ? ' de janeiro a dezembro' : '')+'</div>'+
+      '<div class="rp-capa-nums">'+
+        '<div><span>Vendido</span><b>'+rpR(d.vendido)+'</b></div>'+
+        '<div><span>Lucro das obras</span><b>'+rpR(d.lucroObras)+'</b></div>'+
+        '<div><span>Obras</span><b>'+d.obras.length+'</b></div>'+
+        '<div><span>Metros</span><b>'+rpN(d.metros)+' m</b></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="rp-capa-pe"><span>Alambratec · Franca-SP</span><span>Gerado em '+fd(d.hoje)+(ateHoje ? ' · dados lançados até '+fd(d.hoje) : '')+'</span></div>'+
+  '</section>';
+
+  // ── 1. resumo ──
+  var dest = [];
+  dest.push('Foram <b>'+d.obras.length+' obras</b> e <b>'+rpN(d.metros)+' m</b> de alambrado, somando <b>'+rpR(d.vendido)+'</b> vendidos'+(d.metros>0 ? ', média de <b>'+rpR(d.vendido/d.metros)+' por metro</b>' : '')+'.');
+  if(mg !== null) dest.push('As obras deixaram <b>'+rpR(d.lucroObras)+'</b> de lucro depois de material e diárias, margem de <b>'+rpP(mg)+'</b>.');
+  dest.push('Depois das despesas da empresa, o lucro líquido ficou em <b class="'+(d.dre.lucroLiq<0?'neg':'')+'">'+rpR(d.dre.lucroLiq)+'</b> ('+pctV(d.dre.lucroLiq)+' do vendido).');
+  if(melhor) dest.push('Melhor mês de vendas: <b>'+melhor.nome+'</b>, com '+rpR(melhor.vend)+' em '+melhor.nObras+' obra(s)'+(pior && pior !== melhor ? '. O mais fraco foi '+pior.nome+' ('+rpR(pior.vend)+')' : '')+'.');
+  if(maiorObra) dest.push('Maior obra: <b>'+esc(maiorObra.cliente||maiorObra.local||'—')+'</b>, '+rpR(maiorObra.valor)+((Number(maiorObra.metros)||0) ? ' e '+rpN(maiorObra.metros)+' m' : '')+'.');
+  if(top3.length && d.vendido > 0) dest.push('Os 3 maiores clientes ('+top3.map(function(c){ return esc(c.nome); }).join(', ')+') somaram <b>'+rpP(top3v/d.vendido*100)+'</b> do vendido.');
+  if(d.cats.length && d.pago > 0) dest.push('Maior despesa paga: <b>'+esc(d.cats[0].nome)+'</b>, '+rpR(d.cats[0].valor)+' ('+rpP(d.cats[0].valor/d.pago*100)+' de tudo que foi pago).');
+  if(d.orc.env) dest.push(d.orc.env+' orçamentos enviados e '+d.orc.ap+' aprovados: <b>'+rpP(d.orc.conv)+'</b> de conversão.');
+  h += pg('Resumo', anual ? 'O ano em números' : 'O período em números',
+    anual ? 'Visão geral de '+d.st.ano+' para análise do fechamento.' : 'Visão geral de '+esc(d.rot)+'.',
+    '<div class="rp-ks">'+
+      kpi('Vendido', rpR(d.vendido), d.obras.length+' obras · '+rpN(d.metros)+' m')+
+      kpi('Lucro das obras', rpR(d.lucroObras), 'margem de '+rpP(mg), d.lucroObras<0?'neg':'')+
+      kpi('Lucro líquido', rpR(d.dre.lucroLiq), pctV(d.dre.lucroLiq)+' do vendido', d.dre.lucroLiq<0?'neg':'')+
+      kpi('Ticket médio', d.obras.length ? rpR(d.vendido/d.obras.length) : '—', 'por obra')+
+      kpi('Recebido', rpR(d.recebido), d.recs.length+' recebimentos')+
+      kpi('Pago', rpR(d.pago), d.pags.length+' pagamentos')+
+      kpi('Resultado de caixa', rpR(d.caixa), 'recebido − pago', d.caixa<0?'neg':'')+
+      kpi('Orçamentos', d.orc.ap+' de '+d.orc.env, d.orc.env ? rpP(d.orc.conv)+' aprovados' : 'nenhum enviado')+
+    '</div>'+
+    '<div class="rp-dest"><div class="rp-dest-t">Destaques</div><ul>'+dest.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ul></div>'+
+    bloco('Vendas por mês', 'valor das obras iniciadas em cada mês', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.vend; })}])));
+
+  // ── 2. mês a mês ──
+  var tot = {n:0, met:0, v:0, l:0, e:0, s:0};
+  var linhas = mp.map(function(m){
+    tot.n += m.nObras; tot.met += m.metros; tot.v += m.vend; tot.l += m.lucro; tot.e += m.e; tot.s += m.s;
+    return '<tr><td class="tb">'+m.nome+'</td><td class="r">'+(m.nObras||'—')+'</td><td class="r">'+(m.metros?rpN(m.metros):'—')+'</td><td class="r">'+rpR(m.vend)+'</td>'+
+      '<td class="r'+(m.lucro<0?' neg':'')+'">'+rpR(m.lucro)+'</td><td class="r">'+(m.vend>0?rpP(m.lucro/m.vend*100):'—')+'</td>'+
+      '<td class="r">'+rpR(m.e)+'</td><td class="r">'+rpR(m.s)+'</td><td class="r'+(m.saldo<0?' neg':'')+'">'+rpR(m.saldo)+'</td></tr>';
+  }).join('');
+  h += pg('Mês a mês', 'Mês a mês', 'Vendas e lucro pelas obras iniciadas no mês. Recebido e pago pelo dia em que o dinheiro entrou ou saiu.',
+    '<table class="rp-t"><thead><tr><th>Mês</th><th class="r">Obras</th><th class="r">Metros</th><th class="r">Vendido</th><th class="r">Lucro obras</th><th class="r">Margem</th><th class="r">Recebido</th><th class="r">Pago</th><th class="r">Saldo</th></tr></thead><tbody>'+linhas+
+    '<tr class="rp-tot"><td>Total</td><td class="r">'+tot.n+'</td><td class="r">'+rpN(tot.met)+'</td><td class="r">'+rpR(tot.v)+'</td><td class="r'+(tot.l<0?' neg':'')+'">'+rpR(tot.l)+'</td><td class="r">'+(tot.v>0?rpP(tot.l/tot.v*100):'—')+'</td><td class="r">'+rpR(tot.e)+'</td><td class="r">'+rpR(tot.s)+'</td><td class="r'+(tot.e-tot.s<0?' neg':'')+'">'+rpR(tot.e-tot.s)+'</td></tr></tbody></table>'+
+    '<div class="rp-2">'+
+      bloco('Metros vendidos por mês', rpN(d.metros)+' m no total', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.metros; })}], {h:210, eixo:function(v){ return rpN(v); }, rot:function(v){ return rpN(v); }}))+
+      bloco('Lucro das obras por mês', 'vendido − material − diárias', rpColunas(mm, [{cor:RP_COR.navy, vals:mm.map(function(m){ return Math.max(0, m.lucro); })}], {h:210}))+
+    '</div>');
+
+  // ── 3. obras ──
+  var tabObras = d.obras.length ? '<table class="rp-t rp-t-ob"><thead><tr><th>Cliente</th><th>Início</th><th class="r">Metros</th><th class="r">Vendido</th><th class="r">Custo</th><th class="r">Lucro</th><th class="r">Margem</th></tr></thead><tbody>'+
+    lucroOb.map(function(x){ var o = x.o;
+      return '<tr><td class="tb">'+esc(x.nome)+(o.local&&o.cliente?'<em>'+esc(o.local)+'</em>':'')+'</td><td>'+fd(o.inicio)+'</td><td class="r">'+((Number(o.metros)||0)?rpN(o.metros):'—')+'</td><td class="r">'+rpR(x.v)+'</td><td class="r">'+rpR(x.c)+'</td><td class="r'+(x.l<0?' neg':'')+'">'+rpR(x.l)+'</td><td class="r'+(x.mg!==null&&x.mg<20?' neg':'')+'">'+rpP(x.mg)+'</td></tr>'; }).join('')+
+    '<tr class="rp-tot"><td>Total · '+d.obras.length+' obras</td><td></td><td class="r">'+rpN(d.metros)+'</td><td class="r">'+rpR(d.vendido)+'</td><td class="r">'+rpR(d.custoObras)+'</td><td class="r'+(d.lucroObras<0?' neg':'')+'">'+rpR(d.lucroObras)+'</td><td class="r">'+rpP(mg)+'</td></tr></tbody></table>'
+    : '<div class="rp-vazio">Nenhuma obra iniciada no período.</div>';
+  h += pg('Obras', 'As obras', 'Todas as obras iniciadas no período, em ordem de data. Custo = material lançado + diárias da equipe. Margens abaixo de 20% aparecem em vermelho.', tabObras);
+  var melhores = lucroOb.slice().sort(function(a,b){ return b.l-a.l; });
+  h += pg('Obras', 'Lucro e clientes', 'Quem mais comprou e quais obras deixaram mais (e menos) resultado.',
+    '<div class="rp-2">'+
+      bloco('Obras mais lucrativas', 'lucro em reais', rpBarras(melhores.slice(0,10).map(function(x){ return {nome:x.nome, valor:x.l, extra:'margem '+rpP(x.mg)}; })))+
+      bloco('Maiores clientes', 'valor vendido', rpBarras(d.clientes.slice(0,10).map(function(c){ return {nome:c.nome, valor:c.valor, extra:c.obras+' obra(s) · '+rpN(c.metros)+' m'}; }), {cor:RP_COR.navy}))+
+    '</div>'+
+    (melhores.length > 10 ? bloco('Obras com menor lucro', 'para entender o que pesou', rpBarras(melhores.slice(-6).reverse().map(function(x){ return {nome:x.nome, valor:x.l, extra:'margem '+rpP(x.mg)}; }), {cor:RP_COR.s2})) : ''));
+
+  // ── 4. resultado (DRE) ──
+  var D = d.dre;
+  var lin = function(l, v, forte, sub){ return '<tr class="'+(forte?'rp-dre-f':'')+'"><td>'+l+'</td><td class="r">'+(sub||'')+'</td><td class="r'+(v<0&&forte?' neg':'')+'">'+rpR(v)+'</td></tr>'; };
+  var cTop = d.cats.slice(0, 10), cResto = d.cats.slice(10).reduce(function(s,c){ return s+c.valor; }, 0);
+  if(cResto > 0) cTop.push({nome:'Outras categorias', valor:cResto});
+  h += pg('Resultado', 'Resultado (DRE)', 'Quanto sobrou do que foi vendido. Vendas e custos das obras iniciadas no período; despesas pelo que foi pago no período.',
+    '<table class="rp-t rp-dre"><thead><tr><th></th><th class="r">% do vendido</th><th class="r">Valor</th></tr></thead><tbody>'+
+      lin('(+) Vendas das obras', D.vendido, true, '100%')+
+      lin('(−) Material das obras', -D.custoMat, false, pctV(D.custoMat))+
+      lin('(−) Mão de obra das obras (diárias)', -D.custoMO, false, pctV(D.custoMO))+
+      (D.custoAvulso > 0 ? lin('(−) Outros custos diretos pagos', -D.custoAvulso, false, pctV(D.custoAvulso)) : '')+
+      lin('(=) Lucro bruto', D.lucroBruto, true, pctV(D.lucroBruto))+
+      lin('(−) Despesas fixas pagas', -D.despFixa, false, pctV(D.despFixa))+
+      lin('(−) Despesas variáveis pagas', -D.despVar, false, pctV(D.despVar))+
+      (D.prolabore > 0 ? lin('(−) Pró-labore', -D.prolabore, false, pctV(D.prolabore)) : '')+
+      lin('(=) Lucro líquido', D.lucroLiq, true, pctV(D.lucroLiq))+
+    '</tbody></table>'+
+    bloco('Para onde foi o dinheiro', 'tudo que foi pago no período, por categoria · '+rpR(d.pago),
+      rpBarras(cTop.map(function(c){ return {nome:c.nome, valor:c.valor, extra: d.pago>0 ? rpP(c.valor/d.pago*100) : ''}; }), {cor:RP_COR.s2})));
+
+  // ── 5. caixa ──
+  var topR = d.recs.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0,8);
+  var topP = d.pags.slice().sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); }).slice(0,8);
+  var li = function(n, dt, v){ return '<div class="rp-li"><span>'+esc(n)+'<em>'+fd(dt)+'</em></span><b>'+rpR(v)+'</b></div>'; };
+  h += pg('Caixa', 'Caixa', 'O dinheiro que de fato entrou e saiu no período.',
+    '<div class="rp-ks rp-ks3">'+
+      kpi('Entrou', rpR(d.recebido), d.outrasEnt.length ? 'inclui '+rpR(ceoSoma(d.outrasEnt))+' que não é venda' : d.recs.length+' recebimentos')+
+      kpi('Saiu', rpR(d.pago), d.pags.length+' pagamentos')+
+      kpi('Sobrou no caixa', rpR(d.caixa), 'entrou − saiu', d.caixa<0?'neg':'')+
+    '</div>'+
+    bloco('Entradas e saídas por mês', '<i class="rp-lg" style="background:'+RP_COR.s1+'"></i>Entradas <i class="rp-lg" style="background:'+RP_COR.s2+'"></i>Saídas',
+      rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.e; })}, {cor:RP_COR.s2, vals:mm.map(function(m){ return m.s; })}], {h:210}))+
+    bloco('Caixa acumulado', 'quanto sobrou somando os meses, do início do período até cada mês', rpLinha(mm, mm.map(function(m){ return m.futuro ? null : m.acum; }), {h:180}))+
+    '<div class="rp-2">'+
+      bloco('Maiores entradas', '', topR.length ? topR.map(function(r){ return li(recCliente(r), r.dataRec||r.data, r.valor); }).join('') : '<div class="rp-vazio">Nenhuma.</div>')+
+      bloco('Maiores saídas', '', topP.length ? topP.map(function(p){ return li(p.desc||p.categoria||'—', p.dataPag||p.venc, p.valor); }).join('') : '<div class="rp-vazio">Nenhuma.</div>')+
+    '</div>');
+
+  // ── 6. fábrica e telas ──
+  var prods = d.produtos.slice(0, 16);
+  h += pg('Fábrica', 'Fábrica, telas e materiais', 'Produção da fábrica, telas retiradas do Edilson e o material que saiu nas obras.',
+    '<div class="rp-ks rp-ks3">'+
+      kpi('Telas retiradas', rpN(d.m2Tela, 1)+' m²', 'do Edilson')+
+      kpi('Peças produzidas', rpN(d.pecas), d.pecasEst ? 'inclui produção estimada' : 'na fábrica')+
+      kpi('Material nas obras', rpR(D.custoMat), pctV(D.custoMat)+' do vendido')+
+    '</div>'+
+    '<div class="rp-2">'+
+      bloco('Telas por mês', 'm² retirados', rpColunas(mm, [{cor:RP_COR.s1, vals:mm.map(function(m){ return m.m2Tela; })}], {h:200, eixo:function(v){ return rpN(v); }, rot:function(v){ return rpN(v); }}))+
+      bloco('Peças por mês', d.pecasEst ? 'parte dos meses é estimada' : 'peças feitas', rpColunas(mm, [{cor:RP_COR.navy, vals:mm.map(function(m){ return m.pecas; })}], {h:200, eixo:function(v){ return rpN(v); }, rot:function(v){ return rpN(v); }}))+
+    '</div>'+
+    (prods.length ? bloco('Materiais que mais saíram nas obras', 'por custo lançado',
+      '<table class="rp-t"><thead><tr><th>Material</th><th class="r">Quantidade</th><th class="r">Obras</th><th class="r">Custo</th><th class="r">% do material</th></tr></thead><tbody>'+
+      prods.map(function(p){ return '<tr><td class="tb">'+esc(p.nome)+'</td><td class="r">'+(p.qtd ? rpN(p.qtd, 2)+' '+esc(p.und||'') : '—')+'</td><td class="r">'+p.nObras+'</td><td class="r">'+rpR(p.custo)+'</td><td class="r">'+(D.custoMat>0?rpP(p.custo/D.custoMat*100):'—')+'</td></tr>'; }).join('')+
+      '</tbody></table>') : ''));
+
+  // ── 7. para conversar ──
+  var pts = [];
+  var baixas = lucroOb.filter(function(x){ return x.mg !== null && x.mg < 20; });
+  if(baixas.length) pts.push('<b>'+baixas.length+' obra(s) com margem abaixo de 20%</b>: '+baixas.slice(0,8).map(function(x){ return esc(x.nome)+' ('+rpP(x.mg)+')'; }).join(', ')+(baixas.length>8?'…':'')+'. O que pesou: material, diárias ou preço?');
+  var negs = mp.filter(function(m){ return m.saldo < 0; });
+  if(negs.length) pts.push('<b>Meses em que saiu mais do que entrou</b>: '+negs.map(function(m){ return m.nome+' ('+rpR(m.saldo)+')'; }).join(', ')+'.');
+  if(d.cats.length && d.pago > 0) pts.push('<b>'+esc(d.cats[0].nome)+'</b> levou '+rpP(d.cats[0].valor/d.pago*100)+' de tudo que foi pago'+(d.cats[1] ? ', seguida de '+esc(d.cats[1].nome)+' ('+rpP(d.cats[1].valor/d.pago*100)+')' : '')+'. Dá para negociar ou reduzir?');
+  if(d.metros > 0) pts.push('Preço médio de <b>'+rpR(d.vendido/d.metros)+' por metro</b> e lucro médio de <b>'+rpR(d.lucroObras/d.metros)+' por metro</b>. Esse é o preço certo para o próximo ano?');
+  if(d.orc.env) pts.push('<b>'+rpP(d.orc.conv)+'</b> dos orçamentos enviados foram aprovados ('+d.orc.ap+' de '+d.orc.env+'). O que fez os outros não fecharem?');
+  if(d.nAtrasado) pts.push('Hoje há <b>'+rpR(d.atrasado)+'</b> em '+d.nAtrasado+' recebimento(s) vencido(s), de '+rpR(d.aReceber)+' a receber no total.');
+  else if(d.nAReceber) pts.push('Hoje ainda há <b>'+rpR(d.aReceber)+'</b> a receber ('+d.nAReceber+' parcelas) e <b>'+rpR(d.aPagar)+'</b> a pagar.');
+  if(melhor && pior && melhor !== pior) pts.push('Diferença entre o melhor mês ('+melhor.nome+', '+rpR(melhor.vend)+') e o mais fraco ('+pior.nome+', '+rpR(pior.vend)+'). Dá para encher os meses fracos?');
+  var lt = d.leitura, leit = '';
+  if(lt){
+    var txt = String(lt.texto||'').split(/\n+/).filter(function(l){ return l.trim(); }).map(function(l){
+      var b = /^\s*[-•*]\s+/.test(l); l = iaTexto(l.replace(/^\s*[-•*]\s+/, '')).replace(/^#+\s*/, '');
+      return b ? '<li>'+l+'</li>' : '<p>'+l+'</p>';
+    }).join('').replace(/(<li>.*?<\/li>)+/g, function(m){ return '<ul>'+m+'</ul>'; });
+    leit = bloco('Leitura do agente Controller', esc(lt.titulo||''), '<div class="rp-leit">'+txt+'</div>');
+  }
+  var linhasNota = ''; for(var i = 0; i < (lt ? 6 : 12); i++) linhasNota += '<div class="rp-nota-l"></div>';
+  h += pg('Para conversar', 'Para conversarmos', 'Pontos que os números levantam, para analisarmos juntos.',
+    '<ol class="rp-pts">'+pts.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ol>'+leit+
+    '<div class="rp-b rp-nota"><div class="rp-bt"><b>Anotações</b><span>decisões e combinados para '+(anual ? (d.st.ano+1) : 'o próximo período')+'</span></div>'+linhasNota+'</div>');
+  return {html:'<div class="rp">'+h+'</div>', titulo:titulo};
+}
+
+function rexPdf(){
+  var root = document.getElementById('orc-print-root'); if(!root) return;
+  var d, r;
+  try{ d = rpDados(REX); r = rpPdfHtml(d); }catch(e){ console.error(e); alert('Não foi possível montar o PDF: '+e.message); return; }
+  var tituloAntes = document.title;
+  var css = document.createElement('style'); css.id = 'rp-page-css';
+  var pe = String(r.titulo).replace(/["\\]/g, '');
+  css.textContent = '@page rp{size:A4 portrait;margin:14mm 14mm 15mm 14mm;'+
+    '@bottom-left{content:"ALAMBRATEC · '+pe+'";font:500 8pt "DM Sans",sans-serif;color:#8A8FA0}'+
+    '@bottom-right{content:counter(page);font:600 8pt "DM Sans",sans-serif;color:#8A8FA0}}'+
+    '@page rpcapa{size:A4 portrait;margin:0}';
+  document.head.appendChild(css);
+  root.innerHTML = r.html;
+  document.title = 'Alambratec - '+r.titulo;
+  var volta = function(){
+    root.innerHTML = ''; document.title = tituloAntes;
+    var c = document.getElementById('rp-page-css'); if(c) c.remove();
+    window.removeEventListener('afterprint', volta);
+  };
+  window.addEventListener('afterprint', volta);
+  var ir = function(){ setTimeout(function(){ window.print(); }, 300); };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(ir); else ir();
+}
+rexImprimir = rexPdf;
 
 </script>
 </body>
