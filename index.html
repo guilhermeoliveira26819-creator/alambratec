@@ -15162,8 +15162,10 @@ var IG_TIME = [
 IG_TIME.forEach(function(a){ if(!IA_AGENTES.some(function(x){ return x.id===a.id; })) IA_AGENTES.push({id:a.id, nome:a.nome, depto:'marketing', faz:a.faz, time:'instagram'}); });
 ['especialista-algoritmo-instagram','designer-de-conteudo','designer-grafico','social-media'].forEach(function(id){ var a=IA_AGENTES.filter(function(x){ return x.id===id; })[0]; if(a) a.time='instagram'; });
 function igTimeIds(){ return IA_AGENTES.filter(function(a){ return a.time==='instagram'; }).map(function(a){ return a.id; }); }
+// Arquivar na Central só tira o item da caixa de entrada: o plano, a reunião e o diagnóstico mais recentes
+// continuam valendo na aba Instagram.
 function igTimeDoc(tipo){
-  return iaOrdenarData(iaFeed().filter(function(x){ return x.dados && x.dados.tipo===tipo && x.status!=='arquivado'; }))[0] || null;
+  return iaOrdenarData(iaFeed().filter(function(x){ return x.dados && x.dados.tipo===tipo; }))[0] || null;
 }
 function iaOrdenarData(a){ return a.slice().sort(function(x,y){ return String(y.criadoEm||'').localeCompare(String(x.criadoEm||'')); }); }
 function igTarefasMkt(){ return (db.tarefas||[]).filter(function(t){ return t.origem==='agente' || t.depto==='marketing' || t.tipo==='Marketing'; }); }
