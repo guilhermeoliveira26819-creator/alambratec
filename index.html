@@ -15572,7 +15572,7 @@ function abrirProdRapida(){
   }
   var recs = (db.receitas||[]).map(function(rc){ var s = rc.posteId ? cuIns(rc.posteId) : null; return {rc:rc, nome: s ? s.nome : (rc.nome||'Receita')}; })
     .sort(function(a,b){ return a.nome.localeCompare(b.nome); });
-  var pref = recs.find(function(x){ return /pilar/i.test(x.nome); }) || recs[0];
+  var pref = recs.find(function(x){ return /pilar/i.test(x.nome) && /15/.test(x.nome); }) || recs.find(function(x){ return /pilar/i.test(x.nome); }) || recs[0];
   var dataPonto = (document.getElementById('ponto-data')||{}).value || tod();
   var colabs = db.colabs.filter(function(c){ return c.situacao==='ativo'; });
   document.getElementById('prodrap-body').innerHTML =
