@@ -1218,6 +1218,7 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
         <div class="stt">Controle de Estoque</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn bp" onclick="abrirCompra()">+ Entrada de compra</button>
+          <button class="btn bg2b" onclick="abrirCustos()" title="Custo de postes, pilares e telas pela receita">🧮 Custo dos produtos</button>
           <input id="est-busca" placeholder="Buscar item..." oninput="rEstoque()" style="width:auto;min-width:160px;font-size:13px">
           <select id="est-filtro" onchange="rEstoque()" style="width:auto;font-size:12px">
             <option value="todos">Todos</option>
@@ -1335,7 +1336,9 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
         <div class="stt">Ponto Diário</div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <input type="date" id="ponto-data" onchange="rPonto()" style="font-size:12px;padding:6px 8px">
+          <button class="btn bg2b bsm" onclick="abrirProdRapida()" title="Peça feita rapidinho, sem ponto: baixa materiais e soma no estoque">🧱 Produção rápida</button>
           <button class="btn bg2b bsm" onclick="abrirReceitas()">⚙️ Receitas de Produção</button>
+          <button class="btn bg2b bsm" onclick="abrirCustos()">🧮 Custo dos produtos</button>
         </div>
       </div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:12px">
@@ -2492,6 +2495,23 @@ function fsDel(col,id){ return FS.collection(col).doc(id).delete(); }
 // ══════════════════════════════════════════
 // FIRESTORE LISTENERS
 // ══════════════════════════════════════════
+// Parcelas criadas sem o nome do cliente (erro antigo ao cadastrar obra nova): preenche com o cliente da obra ligada.
+// Mexe só no campo cliente (e na descrição curta); valor, data e status ficam iguais.
+function corrigirNomesRec(){
+  if(window._nomesRecOk) return; window._nomesRecOk = true;
+  (db.rec||[]).forEach(function(r){
+    if(String(r.cliente||'').trim()) return;
+    var oid = r.obraId || r.obraRef; if(!oid) return;
+    var o = db.obras.find(function(x){ return x.id===oid; }); if(!o) return;
+    var nome = o.cliente || (o.clienteId ? cliNome(o.clienteId) : '') || '';
+    if(!nome || nome==='—') return;
+    var upd = {cliente: nome};
+    var local = o.local || nome;
+    if(r.desc && r.desc.indexOf(' — ') < 0 && local) upd.desc = r.desc + ' — ' + local;
+    FS.collection('rec').doc(r.id).update(upd);
+  });
+}
+
 function startFirestoreListeners(){
   loadedCols = 0;
   setSync(false);
@@ -2511,6 +2531,7 @@ function startFirestoreListeners(){
           appEl.style.display = 'flex';
           setSync(true);
           initUI();
+          setTimeout(corrigirNomesRec, 1500);
           if(!db.colabs.length) seedEquipe();
           if(!db.insumos.length) seedInsumos();
           if(!db.pag.length) seedPagar();
@@ -3624,6 +3645,13 @@ function salvarRec(){
   fsSet('rec', rec.id, rec);
   closeM('mo-rec');
 }
+// Nome do cliente da parcela; se estiver vazio, usa o cliente da obra ligada
+function recCliente(r){
+  if(String(r.cliente||'').trim()) return r.cliente;
+  var oid = r.obraId || r.obraRef;
+  var o = oid ? db.obras.find(function(x){ return x.id===oid; }) : null;
+  return (o && (o.cliente || (o.clienteId ? cliNome(o.clienteId) : ''))) || '—';
+}
 function rRec(){
   var tb=document.getElementById('tb-rec');
   // Mostra apenas pendentes/atrasados
@@ -3631,13 +3659,13 @@ function rRec(){
   if(!pendentes.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><div class="ei">📈</div><div class="et">Nenhum recebimento pendente</div></div></td></tr>';return;}
   tb.innerHTML=pendentes.slice().sort(function(a,b){return(a.data||'').localeCompare(b.data||'');}).map(function(r){
     var st={pendente:'<span class="tag to">Pendente</span>',recebido:'<span class="tag tg">Recebido</span>',atrasado:'<span class="tag tr2">Atrasado ⚠</span>'}[r.status]||r.status;
-    return'<tr><td class="tb">'+r.cliente+'</td><td>'+(r.desc||'—')+'</td><td class="tm ng">'+fmt(r.valor)+'</td><td>'+fd(r.data)+'</td><td>'+(r.forma||'—')+'</td><td>'+st+'</td><td><div style="display:flex;gap:4px"><button class="btn bp bsm" onclick="abrirBaixaRec(\''+r.id+'\')">✓ Receb.</button><button class="btn bd bsm" onclick="dRec(\''+r.id+'\')">✕</button></div></td></tr>';
+    return'<tr><td class="tb">'+recCliente(r)+'</td><td>'+(r.desc||'—')+'</td><td class="tm ng">'+fmt(r.valor)+'</td><td>'+fd(r.data)+'</td><td>'+(r.forma||'—')+'</td><td>'+st+'</td><td><div style="display:flex;gap:4px"><button class="btn bp bsm" onclick="abrirBaixaRec(\''+r.id+'\')">✓ Receb.</button><button class="btn bd bsm" onclick="dRec(\''+r.id+'\')">✕</button></div></td></tr>';
   }).join('');
 }
 function abrirBaixaRec(id){
   var r=db.rec.find(function(x){return x.id===id;});if(!r)return;
   eid = id;
-  document.getElementById('br-info').innerHTML = '<b>'+r.cliente+'</b><div style="color:var(--text3);margin-top:3px">'+(r.desc||'—')+' · Previsto: '+fd(r.data)+' · '+fmt(r.valor)+'</div>';
+  document.getElementById('br-info').innerHTML = '<b>'+recCliente(r)+'</b><div style="color:var(--text3);margin-top:3px">'+(r.desc||'—')+' · Previsto: '+fd(r.data)+' · '+fmt(r.valor)+'</div>';
   document.getElementById('br-dt').value = tod();
   openM('mo-baixarec');
 }
@@ -3675,12 +3703,12 @@ function rRecebidos(){
   document.getElementById('recd-qt').textContent=recs.length+' entrada(s)';
   document.getElementById('recd-tm').textContent=fmt(tm);
   document.getElementById('recd-max').textContent=fmt(maior.valor||0);
-  document.getElementById('recd-max-s').textContent=maior.cliente||'—';
+  document.getElementById('recd-max-s').textContent=maior.id?recCliente(maior):'—';
 
   var tb=document.getElementById('tb-recd');
   if(!recs.length){tb.innerHTML='<tr><td colspan="6"><div class="empty"><div class="ei">💰</div><div class="et">Sem recebimentos no período</div></div></td></tr>';return;}
   tb.innerHTML=recs.slice().sort(function(a,b){return(b.dataRec||b.data||'').localeCompare(a.dataRec||a.data||'');}).map(function(r){
-    return'<tr><td class="tb">'+fd(r.dataRec||r.data)+'</td><td>'+r.cliente+'</td><td>'+(r.desc||'—')+'</td><td class="tm ng">'+fmt(r.valor)+'</td><td>'+(r.forma||'—')+'</td><td><div style="display:flex;gap:4px"><button class="btn bg2b bsm" onclick="reverterRec(\''+r.id+'\')">↶ Reverter</button><button class="btn bd bsm" onclick="dRec(\''+r.id+'\')">✕</button></div></td></tr>';
+    return'<tr><td class="tb">'+fd(r.dataRec||r.data)+'</td><td>'+recCliente(r)+'</td><td>'+(r.desc||'—')+'</td><td class="tm ng">'+fmt(r.valor)+'</td><td>'+(r.forma||'—')+'</td><td><div style="display:flex;gap:4px"><button class="btn bg2b bsm" onclick="reverterRec(\''+r.id+'\')">↶ Reverter</button><button class="btn bd bsm" onclick="dRec(\''+r.id+'\')">✕</button></div></td></tr>';
   }).join('');
 }
 function reverterRec(id){
@@ -5477,6 +5505,8 @@ salvarIns = function(){
   }
   data.embNome = (document.getElementById('in-emb-nome')||{}).value || '';
   data.embQtd = Number((document.getElementById('in-emb-qtd')||{}).value) || 0;
+  // mantém histórico de custo (custo médio, última compra) ao editar o cadastro
+  if(existente) ['custoMedio','ultPreco','precoAnterior','ultCompra','histPreco'].forEach(function(k){ if(existente[k]!==undefined) data[k] = existente[k]; });
   fsSet('insumos', id, data);
   closeM('mo-ins'); eid = null;
 };
@@ -6160,7 +6190,7 @@ function rEstoque(){
     else { status = '✅ Em dia'; statusCor = 'var(--accent)'; }
 
     return '<tr>'+
-      '<td class="tb">'+i.nome+'</td>'+
+      '<td class="tb">'+i.nome+(typeof cuLinhaEstoque==='function'?cuLinhaEstoque(i):'')+'</td>'+
       '<td style="font-size:11px;color:var(--text3)">'+i.categoria+'</td>'+
       '<td><span style="font-family:monospace;font-weight:600;color:'+statusCor+';font-size:14px">'+q.toFixed(2).replace('.',',')+'</span> <span style="font-size:11px;color:var(--text3)">'+(i.und||'')+'</span>'+
         (Number(i.embQtd)>0 ? '<div style="font-size:10.5px;color:var(--text3)">≈ '+(q/Number(i.embQtd)).toFixed(1).replace('.',',')+' '+(i.embNome||'embalagem')+'</div>' : '')+'</td>'+
@@ -8208,13 +8238,10 @@ function orcSetStatus(id, st){
   fsSet('orcamentos', id, upd);
   if(ORC && ORC.id===id) ORC.status = st;
   if(st==='enviado'){
-    var dias = Number(o.validade)||7;
-    if(confirm('Criar uma tarefa de follow-up para daqui a '+Math.max(1,dias-2)+' dias?')){
-      var tid = uid();
-      fsSet('tarefas', tid, {id:tid, titulo:'Follow-up orçamento '+o.numero+' — '+o.cliente,
-        data:orcAddDias(tod(), Math.max(1,dias-2)), hora:'09:00', prio:'alta',
-        clienteId:o.clienteId||'', clienteNome:o.cliente||'', tipo:'ligacao',
-        obs:'Valor sem nota: '+fmt(o.valorSemNota||0)+' · Contato: '+(o.contato||'—'), status:'pendente'});
+    // Follow-up: próximo contato em 3 dias (aparece no próprio cartão e na faixa "Falar hoje")
+    if(!(o.fu && o.fu.prox)){
+      var fu = Object.assign({hist:[]}, o.fu||{}, {prox: orcAddDias(tod(), 3)});
+      FS.collection('orcamentos').doc(id).update({fu: fu});
     }
   }
   rOrc();
@@ -8395,6 +8422,78 @@ function orcImprimirDoc(o){
 }
 
 // ══════════════════════════════════════════
+// FOLLOW-UP (dentro do cartão do orçamento)
+// o.fu = { prox:'AAAA-MM-DD', nota:'última conversa', hist:[{data, nota}] }
+// ══════════════════════════════════════════
+function orcFuAberto(o){ return o.status==='rascunho' || o.status==='enviado'; }
+function orcFuSalvar(id, fu){ FS.collection('orcamentos').doc(id).update({fu: fu}); }
+function orcFuGet(id){ var o=(db.orcamentos||[]).filter(function(x){return x.id===id;})[0]; return o ? {o:o, fu:Object.assign({hist:[]}, o.fu||{})} : null; }
+function orcFuAdiar(id, dias){
+  var x = orcFuGet(id); if(!x) return;
+  var base = (x.fu.prox && x.fu.prox > tod()) ? x.fu.prox : tod();
+  x.fu.prox = orcAddDias(base, dias);
+  orcFuSalvar(id, x.fu);
+}
+function orcFuFalei(id){
+  var x = orcFuGet(id); if(!x) return;
+  var nota = prompt('Falou com '+(x.o.cliente||'o cliente')+'. O que ficou combinado? (ex.: vai ver com a esposa, ligar sexta)', '');
+  if(nota === null) return;
+  var dias = prompt('Falar de novo daqui a quantos dias?', '3');
+  if(dias === null) return;
+  dias = Math.max(1, parseInt(dias,10) || 3);
+  x.fu.hist = (x.fu.hist||[]).concat([{data: tod(), nota: nota.trim()}]);
+  x.fu.nota = nota.trim();
+  x.fu.ult = tod();
+  x.fu.prox = orcAddDias(tod(), dias);
+  orcFuSalvar(id, x.fu);
+}
+function orcFuData(id, val){
+  var x = orcFuGet(id); if(!x || !val) return;
+  x.fu.prox = val; orcFuSalvar(id, x.fu);
+}
+function orcFuHist(id){
+  var x = orcFuGet(id); if(!x) return;
+  var h = (x.fu.hist||[]).slice().reverse();
+  alert('Contatos com '+(x.o.cliente||'cliente')+' ('+x.o.numero+'):\n\n'+(h.length ? h.map(function(c){ return fd(c.data)+' — '+(c.nota||'(sem anotação)'); }).join('\n') : 'Nenhum contato registrado ainda.'));
+}
+function orcFuLinha(o){
+  if(!orcFuAberto(o)) return '';
+  var fu = o.fu || {}, hoje = tod();
+  var cor = !fu.prox ? 'var(--text3)' : (fu.prox < hoje ? 'var(--red,#f85149)' : (fu.prox === hoje ? 'var(--orange,#f59e0b)' : 'var(--text2)'));
+  var quando = !fu.prox ? 'sem data' : (fu.prox < hoje ? 'atrasado desde '+fd(fu.prox) : (fu.prox === hoje ? 'hoje' : fd(fu.prox)));
+  return '<div style="padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px">'+
+    '<span style="color:'+cor+';font-weight:600">📞 Próximo contato: '+quando+'</span>'+
+    (fu.nota ? '<span style="color:var(--text3)">· "'+esc(fu.nota)+'"'+(fu.ult?' ('+fd(fu.ult)+')':'')+'</span>' : '')+
+    '<span style="flex:1"></span>'+
+    '<button class="btn bg2b bsm" onclick="orcFuFalei(\''+o.id+'\')">✓ Falei hoje</button>'+
+    '<button class="btn bg2b bsm" onclick="orcFuAdiar(\''+o.id+'\',3)">+3 dias</button>'+
+    '<button class="btn bg2b bsm" onclick="orcFuAdiar(\''+o.id+'\',7)">+7 dias</button>'+
+    '<input type="date" value="'+(fu.prox||'')+'" onchange="orcFuData(\''+o.id+'\',this.value)" title="Escolher a data do próximo contato" style="width:130px;font-size:11px;padding:3px 6px">'+
+    ((fu.hist||[]).length ? '<button class="btn bg2b bsm" onclick="orcFuHist(\''+o.id+'\')" title="Ver o histórico de contatos">🕘 '+fu.hist.length+'</button>' : '')+
+  '</div>';
+}
+function orcFuFaixa(todos){
+  var hoje = tod();
+  var lista = todos.filter(function(o){ return orcFuAberto(o) && o.fu && o.fu.prox && o.fu.prox <= hoje; })
+    .sort(function(a,b){ return a.fu.prox.localeCompare(b.fu.prox); });
+  if(!lista.length) return '';
+  return '<div style="background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--orange,#f59e0b);border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px">'+
+    '<b>📞 Falar hoje ('+lista.length+'):</b>'+
+    lista.map(function(o){
+      var atras = o.fu.prox < hoje;
+      return '<button class="btn bg2b bsm" onclick="orcFuIr(\''+o.id+'\')" title="'+(atras?'Atrasado desde '+fd(o.fu.prox):'Hoje')+'">'+esc(o.cliente||o.numero)+(atras?' <span style="color:var(--red,#f85149)">●</span>':'')+'</button>';
+    }).join('')+
+  '</div>';
+}
+function orcFuIr(id){
+  var o=(db.orcamentos||[]).filter(function(x){return x.id===id;})[0]; if(!o) return;
+  var b=document.getElementById('orc-f-busca'); if(b) b.value = o.numero || o.cliente || '';
+  var st=document.getElementById('orc-f-status'); if(st) st.value='todos';
+  var m=document.getElementById('orc-f-mes'); if(m) m.value='todos';
+  rOrcLista();
+}
+
+// ══════════════════════════════════════════
 // LISTA + KPIs
 // ══════════════════════════════════════════
 function rOrcLista(){
@@ -8423,8 +8522,9 @@ function rOrcLista(){
   lista.sort(function(a,b){ return String(b.data||'').localeCompare(String(a.data||'')) || String(b.numero||'').localeCompare(String(a.numero||'')); });
 
   var el = document.getElementById('orc-lista');
+  var faixa = orcFuFaixa(todos);
   if(!lista.length){
-    el.innerHTML = '<div class="empty"><div class="ei">📄</div><div class="et">Nenhum orçamento por aqui.<br>Clique em <b>+ Novo Orçamento</b> para começar.</div></div>';
+    el.innerHTML = faixa + '<div class="empty"><div class="ei">📄</div><div class="et">Nenhum orçamento por aqui.<br>Clique em <b>+ Novo Orçamento</b> para começar.</div></div>';
     return;
   }
   var _cardOrc = function(o){
@@ -8444,6 +8544,7 @@ function rOrcLista(){
       '<div style="text-align:right"><div class="ctot">'+fmt(t.semNota)+'</div>'+
         '<div style="font-size:10px;color:var(--text3)">c/ nota '+fmt(t.comNota)+'</div></div>'+
     '</div>'+
+    orcFuLinha(o)+
     '<div style="padding:0 14px 12px;display:flex;gap:6px;flex-wrap:wrap">'+
       '<button class="btn bp bsm" onclick="orcAbrir(\''+o.id+'\')">✎ Abrir</button>'+
       '<button class="btn bg2b bsm" onclick="orcPreviewId(\''+o.id+'\')">👁️ Ver</button>'+
@@ -8459,7 +8560,7 @@ function rOrcLista(){
       '<button class="btn bd bsm" onclick="delOrc(\''+o.id+'\')">🗑</button>'+
     '</div></div>';
   };
-  el.innerHTML = orcRenderPorMes(lista, _cardOrc);
+  el.innerHTML = faixa + orcRenderPorMes(lista, _cardOrc);
 }
 
 // ══════════════════════════════════════════
@@ -9076,6 +9177,10 @@ salvarObra = function(){
     novoId = uid();
     eid = novoId;           // impede a geração automática antiga e fixa o id da obra
   }
+  // Nome e local vêm do formulário: a obra recém-salva ainda não voltou do banco neste momento
+  var _fCli = (document.getElementById('o-cli')||{}).value || '';
+  var _fLoc = (document.getElementById('o-loc')||{}).value || '';
+  var _fNome = _fCli ? cliNome(_fCli) : _fLoc;
   _salvarObraAntesPag();
   var aberto = document.getElementById('mo-obra').classList.contains('open');
   if(aberto){                // validação barrou o salvamento — desfaz
@@ -9084,8 +9189,8 @@ salvarObra = function(){
   }
   if(novoId){
     var obra = db.obras.find(function(x){ return x.id===novoId; });
-    var nomeCli = obra ? (obra.cliente||'') : '';
-    var local   = obra ? (obra.local||'') : '';
+    var nomeCli = (obra && obra.cliente) || _fNome || '';
+    var local   = (obra && obra.local) || _fLoc || '';
     plano.forEach(function(l){
       var id = uid();
       fsSet('rec', id, {
@@ -12489,12 +12594,18 @@ function salvarCompra(){
     soma[r.insId] = (soma[r.insId]||0) + r.qtdEstoque;
     custo[r.insId] = (custo[r.insId]||0) + r.total;
   });
+  var mudancasCusto = [], novosIns = {};
   Object.keys(soma).forEach(function(id){
     var ins = cpIns(id); if(!ins) return;
     var novo = Object.assign({}, ins, {qtdEstoque: cpR2((Number(ins.qtdEstoque)||0) + soma[id]), controlaEstoque:true});
     if(CP.atualizarPreco && soma[id]>0 && custo[id]>0) novo.preco = Math.round(custo[id]/soma[id]*10000)/10000;
-    fsSet('insumos', id, novo);
+    // custo médio ponderado + último preço (para a calculadora e o aviso de aumento)
+    var cm = (typeof cuAplicarCompra==='function') ? cuAplicarCompra(ins, soma[id], custo[id], CP.dataEntrada, CP.fornecedor) : null;
+    if(cm){ Object.assign(novo, cm.upd); mudancasCusto.push({ins:ins, antes:cm.antes, depois:cm.depois}); }
+    novosIns[id] = novo;
   });
+  try{ if(mudancasCusto.length && typeof cuAvisoAumento==='function') cuAvisoAumento(mudancasCusto); }catch(e){ console.error(e); }
+  Object.keys(novosIns).forEach(function(id){ fsSet('insumos', id, novosIns[id]); });
 
   // 2) contas
   var info = {id:CP.id, fornecedor:fornecedor, nota:CP.nota||'', dataEntrada:CP.dataEntrada, total:total,
@@ -15169,6 +15280,357 @@ function artesAplicarPadraoNovo(){
     return h;
   };
 })();
+
+
+// ══════════════════════════════════════════════════════════════
+// CUSTOS DOS PRODUTOS · PRODUÇÃO RÁPIDA · CUSTO MÉDIO (dez/2026)
+// ══════════════════════════════════════════════════════════════
+// Preço de um material:
+//  - reposição = último preço pago (ultPreco) ou, se ainda não houve compra registrada, o preço de custo cadastrado
+//  - médio     = custo médio ponderado do estoque (custoMedio), atualizado a cada compra
+function cuPrecoRep(ins){ return Number(ins && ins.ultPreco) || Number(ins && ins.preco) || 0; }
+function cuPrecoMed(ins){ return Number(ins && ins.custoMedio) || cuPrecoRep(ins); }
+function cuIns(id){ return (db.insumos||[]).find(function(i){ return i.id===id; }); }
+function cuCfg(){
+  var c = (db.config||[]).find(function(x){ return x.id==='custos'; }) || {};
+  return { energiaMes: (c.energiaMes!==undefined && c.energiaMes!=='') ? Number(c.energiaMes) : 119 };
+}
+function cuDiasAtras(n){ var d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function cuR2(v){ return Math.round((Number(v)||0)*100)/100; }
+function cuPct(a,b){ return a>0 ? (b-a)/a*100 : 0; }
+
+// Mão de obra e energia: média dos últimos 3 meses (90 dias) da produção registrada na fábrica
+function cuMediasFabrica(){
+  var desde = cuDiasAtras(90);
+  var todas = (db.producao_fabrica||[]).filter(function(p){ return p.data; });
+  var prods = todas.filter(function(p){ return p.data >= desde && !p.rapida; }).length
+    ? todas.filter(function(p){ return p.data >= desde; })
+    : todas;   // sem produção registrada nos últimos 90 dias: usa o histórico todo
+  var periodo = prods === todas && todas.length
+    ? 'histórico registrado ('+fd(todas.map(function(p){return p.data;}).sort()[0])+' a '+fd(todas.map(function(p){return p.data;}).sort().slice(-1)[0])+')'
+    : 'últimos 90 dias';
+  var meses = 3;
+  if(prods === todas && todas.length){
+    var ds = todas.map(function(p){return p.data;}).sort();
+    meses = Math.max(1, (new Date(ds[ds.length-1]) - new Date(ds[0]))/86400000/30);
+  }
+  var porRec = {}, moTot = 0, pecasMO = 0, pecasTot = 0;
+  prods.forEach(function(p){
+    var pec = Number(p.postesFeitos)||0;
+    pecasTot += pec;
+    if(p.rapida) return; // produção rápida não tem diária própria (a diária foi paga na obra)
+    var mo = Number(p.moRateada)||0;
+    var r = porRec[p.receitaId] = porRec[p.receitaId] || {mo:0, pecas:0};
+    r.mo += mo; r.pecas += pec; moTot += mo; pecasMO += pec;
+  });
+  var energiaPer = cuCfg().energiaMes * meses;
+  return {
+    moPorPeca: function(receitaId){
+      var r = porRec[receitaId];
+      if(r && r.pecas > 0) return {v: r.mo/r.pecas, fonte: r.pecas+' peças · '+periodo};
+      if(pecasMO > 0) return {v: moTot/pecasMO, fonte: 'média geral da fábrica · '+periodo};
+      return {v: 0, fonte: 'sem dado: registre a produção do dia ao confirmar o ponto'};
+    },
+    energiaPorPeca: pecasTot > 0 ? energiaPer/pecasTot : 0,
+    pecas90: pecasTot,
+    periodo: periodo
+  };
+}
+
+// Tela: aproveitamento do arame e logística, médias de 90 dias dos lotes entregues pelo Edilson
+function cuMediasTela(){
+  var desde = cuDiasAtras(90);
+  var lotes = (db.producao||[]).filter(function(p){ return p.status==='concluido' && (p.dataRetirada||p.dataEnvio||'') >= desde && Number(p.m2Entregue)>0; });
+  var m2 = 0, kgUsado = 0, kgEnv = 0, porTela = {};
+  lotes.forEach(function(l){
+    var a = Number(l.m2Entregue)||0, k = Number(l.kgEnviado)||0, u = a*(Number(l.kgm2)||0);
+    m2 += a; kgEnv += k; kgUsado += u;
+    var t = porTela[l.tipoId] = porTela[l.tipoId] || {kgEnv:0, kgUsado:0};
+    t.kgEnv += k; t.kgUsado += u;
+  });
+  var logist = (db.edilson_servicos||[]).filter(function(s){ return s.tipo==='logistica' && (s.data||'') >= desde; })
+    .reduce(function(s,x){ return s+(Number(x.valor)||0); }, 0);
+  return {
+    aproveitamento: function(telaId){
+      var t = porTela[telaId];
+      if(t && t.kgEnv > 0 && t.kgUsado > 0) return Math.min(1, t.kgUsado/t.kgEnv);
+      if(kgEnv > 0 && kgUsado > 0) return Math.min(1, kgUsado/kgEnv);
+      return 1;
+    },
+    logisticaPorM2: m2 > 0 ? logist/m2 : 0,
+    m2: m2
+  };
+}
+
+// Lista de produtos com custo calculado. base = 'rep' (reposição) ou 'med' (médio); sim = {insumoId: preço simulado}
+function cuProdutos(base, sim){
+  sim = sim || {};
+  var preco = function(ins){ if(!ins) return 0; if(sim[ins.id]!==undefined) return Number(sim[ins.id])||0; return base==='med' ? cuPrecoMed(ins) : cuPrecoRep(ins); };
+  var mf = cuMediasFabrica(), mt = cuMediasTela(), ed = getCfgEdilson();
+  var out = [];
+  // Postes, pilares e outros feitos em masseira (Receitas de Produção)
+  (db.receitas||[]).forEach(function(rc){
+    var saida = rc.posteId ? cuIns(rc.posteId) : null;
+    var rend = Number(rc.postesMedio)||1;
+    var mat = 0, itens = [];
+    (rc.materiais||[]).forEach(function(m){
+      var ins = cuIns(m.insumoId); if(!ins) return;
+      var q = (Number(m.qtd)||0) * recMult(m, {masseiras: 1/rend, postesFeitos: 1}); // 1 peça
+      if(m.und==='lata' && ins.und==='metro³') q = q / LATAS_POR_M3;
+      var sub = q * preco(ins);
+      mat += sub;
+      itens.push({id:ins.id, nome:ins.nome, valor:sub});
+    });
+    var mo = mf.moPorPeca(rc.id);
+    var en = mf.energiaPorPeca;
+    out.push({
+      id:'rec_'+rc.id, tipo:'receita', saidaId: saida ? saida.id : '', nome: saida ? saida.nome : (rc.nome||'Receita sem produto'),
+      und:'un', rend:rend,
+      partes:[{nome:'Materiais', valor:mat, itens:itens}, {nome:'Mão de obra', valor:mo.v, obs:mo.fonte}, {nome:'Energia', valor:en, obs:'R$ '+cuCfg().energiaMes.toFixed(2).replace('.',',')+'/mês ÷ produção'}],
+      matIds: itens.map(function(i){ return i.id; })
+    });
+  });
+  // Telas (arame + mão de obra do Edilson + logística)
+  (db.insumos||[]).filter(function(i){ return i.eTela || i.categoria==='Telas Galvanizadas'; }).forEach(function(t){
+    var arame = t.arameRef ? cuIns(t.arameRef) : null;
+    var pkg = arame ? preco(arame) : (Number(t.custokg)||0);
+    var kgm2 = Number(t.kgm2)||0;
+    var apr = mt.aproveitamento(t.id);
+    var arm = apr > 0 ? kgm2 * pkg / apr : kgm2 * pkg;
+    out.push({
+      id:'tela_'+t.id, tipo:'tela', saidaId:t.id, nome:t.nome, und:'m²',
+      partes:[
+        {nome:'Arame', valor:arm, obs: kgm2+' kg/m² × '+fmt(pkg)+'/kg'+(apr<1?' · aproveitamento '+(apr*100).toFixed(1).replace('.',',')+'%':'')},
+        {nome:'Mão de obra (Edilson)', valor:ed.moTela, obs:'por m²'},
+        {nome:'Logística', valor:mt.logisticaPorM2, obs:'média de 90 dias'}
+      ],
+      matIds: arame ? [arame.id] : []
+    });
+  });
+  out.forEach(function(p){
+    p.custo = p.partes.reduce(function(s,x){ return s+(Number(x.valor)||0); }, 0);
+    var cat = p.saidaId ? (db.catalogo||[]).find(function(c){ return c.insumoId===p.saidaId && c.ativo!==false; }) : null;
+    p.cat = cat || null;
+  });
+  return out;
+}
+
+// ── Calculadora (modal, sem aba nova) ──
+var CU = {base:'rep', sim:{}};
+function abrirCustos(){
+  var mo = document.getElementById('mo-custos');
+  if(!mo){
+    mo = document.createElement('div'); mo.className='mo'; mo.id='mo-custos';
+    mo.innerHTML = '<div class="modal" style="max-width:860px"><div class="mh"><div class="mtt">🧮 Custo dos produtos</div><button class="btn bg2b bsm bic" onclick="closeM(\'mo-custos\')">✕</button></div><div class="mb2" id="custos-body"></div></div>';
+    document.body.appendChild(mo);
+  }
+  rCustos();
+  openM('mo-custos');
+}
+function cuSetBase(b){ CU.base=b; rCustos(); }
+function cuSimAdd(){
+  var id = (document.getElementById('cu-sim-ins')||{}).value, v = (document.getElementById('cu-sim-val')||{}).value;
+  v = Number(String(v||'').replace(',','.'));
+  if(!id || !(v>0)){ alert('Escolha o material e digite o preço para simular.'); return; }
+  CU.sim[id] = v; rCustos();
+}
+function cuSimRm(id){ delete CU.sim[id]; rCustos(); }
+function cuSalvarEnergia(v){
+  v = Number(String(v||'').replace(',','.'));
+  if(!(v>=0)) return;
+  var c = (db.config||[]).find(function(x){ return x.id==='custos'; }) || {id:'custos'};
+  fsSet('config','custos', Object.assign({}, c, {id:'custos', energiaMes:v})).then(function(){ setTimeout(rCustos, 300); });
+}
+function cuUsarNoCatalogo(catId, valor){
+  var it = (db.catalogo||[]).find(function(x){ return x.id===catId; }); if(!it) return;
+  if(!confirm('Trocar o custo de "'+it.nome+'" no catálogo de '+fmt(it.custo)+' para '+fmt(valor)+'?\n\nO preço de venda NÃO muda.')) return;
+  fsSet('catalogo', catId, Object.assign({}, it, {custo: cuR2(valor)}));
+  setTimeout(rCustos, 300);
+}
+function rCustos(){
+  var body = document.getElementById('custos-body'); if(!body) return;
+  var simAtivo = Object.keys(CU.sim).length > 0;
+  var atual = cuProdutos(CU.base, {});
+  var lista = simAtivo ? cuProdutos(CU.base, CU.sim) : atual;
+  var mf = cuMediasFabrica();
+  var mats = (db.insumos||[]).filter(function(i){ return !i.eTela && i.categoria!=='Telas Galvanizadas'; })
+    .sort(function(a,b){ return (a.nome||'').localeCompare(b.nome||''); });
+  var h = '';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12px">'+
+    '<span style="color:var(--text3)">Preço dos materiais:</span>'+
+    '<button class="btn '+(CU.base==='rep'?'bp':'bg2b')+' bsm" onclick="cuSetBase(\'rep\')" title="O que custa repor hoje (última compra). Use para precificar.">Reposição (última compra)</button>'+
+    '<button class="btn '+(CU.base==='med'?'bp':'bg2b')+' bsm" onclick="cuSetBase(\'med\')" title="Média ponderada do que está em estoque">Custo médio do estoque</button>'+
+    '<span style="flex:1"></span>'+
+    '<label style="color:var(--text3)">⚡ Energia/mês R$</label><input type="number" step="0.01" value="'+cuCfg().energiaMes+'" onchange="cuSalvarEnergia(this.value)" style="width:90px;font-size:12px">'+
+  '</div>';
+  // Simulador
+  h += '<div style="background:var(--bg3);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px">'+
+    '<b>🔮 E se?</b> <span style="color:var(--text3)">Simule um preço novo de material. Nada é gravado.</span>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">'+
+      '<select id="cu-sim-ins" style="flex:1;min-width:180px;font-size:12px"><option value="">— material —</option>'+
+        mats.map(function(i){ return '<option value="'+i.id+'">'+esc(i.nome)+' (hoje '+fmt(CU.base==='med'?cuPrecoMed(i):cuPrecoRep(i))+(i.und?'/'+esc(i.und):'')+')</option>'; }).join('')+
+      '</select>'+
+      '<input id="cu-sim-val" type="number" step="0.01" placeholder="novo preço" style="width:110px;font-size:12px">'+
+      '<button class="btn bp bsm" onclick="cuSimAdd()">Simular</button>'+
+    '</div>'+
+    (simAtivo ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+Object.keys(CU.sim).map(function(id){ var i=cuIns(id); return '<span class="tag tb3">'+esc(i?i.nome:id)+' a '+fmt(CU.sim[id])+' <a href="#" onclick="cuSimRm(\''+id+'\');return false" style="margin-left:4px">✕</a></span>'; }).join('')+'</div>' : '')+
+  '</div>';
+  if(!lista.length){
+    h += '<div class="empty"><div class="ei">🧮</div><div class="et">Cadastre as receitas em ⚙️ Receitas de Produção (postes, pilares) e as telas no cadastro de insumos.</div></div>';
+    body.innerHTML = h; return;
+  }
+  h += lista.map(function(p, k){
+    var antes = simAtivo ? atual[k].custo : null;
+    var var_ = simAtivo ? cuPct(antes, p.custo) : 0;
+    var venda = p.cat ? Number(p.cat.venda)||0 : 0;
+    var mg = venda > 0 ? (venda - p.custo)/venda*100 : null;
+    var mgCls = mg===null ? '' : (mg < 10 ? 'nr' : (mg < 25 ? 'no' : 'ng'));
+    var catDif = p.cat && Math.abs((Number(p.cat.custo)||0) - p.custo) >= 0.01;
+    return '<div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px">'+
+      '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">'+
+        '<b style="font-size:13px">'+esc(p.nome)+'</b>'+
+        '<span style="flex:1"></span>'+
+        (simAtivo && Math.abs(var_)>=0.05 ? '<span style="font-size:11px;color:var(--text3)">'+fmt(antes)+' → </span>' : '')+
+        '<b class="ctot" style="font-size:15px">'+fmt(p.custo)+'</b><span style="font-size:11px;color:var(--text3)">/'+p.und+'</span>'+
+        (simAtivo && Math.abs(var_)>=0.05 ? '<span class="'+(var_>0?'nr':'ng')+'" style="font-size:11px;font-weight:700">'+(var_>0?'+':'')+var_.toFixed(1).replace('.',',')+'%</span>' : '')+
+      '</div>'+
+      '<div style="font-size:11px;color:var(--text3);margin-top:4px">'+p.partes.map(function(x){
+        var det = x.itens && x.itens.length ? ' ('+x.itens.map(function(i){ return esc(i.nome)+' '+fmt(i.valor); }).join(' · ')+')' : (x.obs ? ' ('+esc(x.obs)+')' : '');
+        return x.nome+': <b style="color:var(--text2)">'+fmt(x.valor)+'</b>'+det;
+      }).join('<br>')+'</div>'+
+      (p.cat ? '<div style="font-size:11.5px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+        '<span>Venda no catálogo: <b>'+fmt(venda)+'</b></span>'+
+        (mg!==null ? '<span>Margem: <b class="'+mgCls+'">'+mg.toFixed(1).replace('.',',')+'%</b></span>' : '')+
+        '<span style="color:var(--text3)">Custo no catálogo: '+fmt(p.cat.custo)+'</span>'+
+        (catDif && !simAtivo ? '<button class="btn bg2b bsm" onclick="cuUsarNoCatalogo(\''+p.cat.id+'\','+cuR2(p.custo)+')">Usar este custo no catálogo</button>' : '')+
+      '</div>' : '<div style="font-size:11px;color:var(--text3);margin-top:6px">Sem item de venda ligado no catálogo.</div>')+
+    '</div>';
+  }).join('');
+  h += '<div style="font-size:11px;color:var(--text3);margin-top:6px">Mão de obra e energia: média de '+mf.periodo+' ('+mf.pecas90+' peças registradas na produção da fábrica). O custo só muda o que for lançado daqui para frente; obras e orçamentos antigos não mudam. Preço de venda nunca muda sozinho.</div>';
+  body.innerHTML = h;
+}
+
+// ── Custo médio: chamado pelo registro de compra (Estoque › Compra) ──
+// Recebe {insId: {qtd, custo}} e a data; devolve as atualizações e o aviso de aumento.
+function cuAplicarCompra(ins, qtd, custo, data, fornecedor){
+  var u = qtd > 0 ? custo/qtd : 0;
+  if(!(u > 0)) return null;
+  var est = Math.max(0, Number(ins.qtdEstoque)||0);
+  var cmAnt = Number(ins.custoMedio) || Number(ins.preco) || u;
+  var novoCM = (est*cmAnt + qtd*u) / (est + qtd);
+  var antes = cuPrecoRep(ins);
+  var hist = (ins.histPreco||[]).slice(-23);
+  hist.push({data:data||tod(), vu:Math.round(u*10000)/10000, qtd:qtd, forn:fornecedor||''});
+  return {
+    upd: {custoMedio: Math.round(novoCM*10000)/10000, ultPreco: Math.round(u*10000)/10000, precoAnterior: antes || null, ultCompra: data||tod(), histPreco: hist},
+    antes: antes, depois: u
+  };
+}
+function cuAvisoAumento(mudancas){
+  // mudancas: [{ins, antes, depois}]
+  var subiu = mudancas.filter(function(m){ return m.antes > 0 && cuPct(m.antes, m.depois) >= 0.5; });
+  var desceu = mudancas.filter(function(m){ return m.antes > 0 && cuPct(m.antes, m.depois) <= -0.5; });
+  if(!subiu.length && !desceu.length) return;
+  var sim = {}; mudancas.forEach(function(m){ sim[m.ins.id] = m.depois; });
+  var antesP = cuProdutos('rep', {}), depoisP = cuProdutos('rep', sim);
+  var prods = depoisP.map(function(p, k){ return {nome:p.nome, und:p.und, a:antesP[k].custo, d:p.custo}; })
+    .filter(function(p){ return Math.abs(cuPct(p.a, p.d)) >= 0.5; });
+  var linhas = [];
+  subiu.concat(desceu).forEach(function(m){
+    var pc = cuPct(m.antes, m.depois);
+    linhas.push((pc>0?'🔺 ':'🔻 ')+m.ins.nome+': '+fmt(m.antes)+' → '+fmt(m.depois)+' ('+(pc>0?'+':'')+pc.toFixed(1).replace('.',',')+'%)');
+  });
+  if(prods.length){
+    linhas.push('');
+    linhas.push('Custo dos produtos (reposição):');
+    prods.forEach(function(p){ var pc=cuPct(p.a,p.d); linhas.push('• '+p.nome+': '+fmt(p.a)+' → '+fmt(p.d)+'/'+p.und+' ('+(pc>0?'+':'')+pc.toFixed(1).replace('.',',')+'%)'); });
+  }
+  linhas.push('');
+  linhas.push(subiu.length ? 'Reveja o preço de venda se precisar. Nada foi alterado no preço de venda.' : 'Nada foi alterado no preço de venda.');
+  setTimeout(function(){ alert((subiu.length?'⚠️ Preço de material subiu':'ℹ️ Preço de material mudou')+'\n\n'+linhas.join('\n')); }, 600);
+}
+function cuLinhaEstoque(i){
+  var cm = Number(i.custoMedio), up = Number(i.ultPreco), pa = Number(i.precoAnterior);
+  if(!(cm>0) && !(up>0)) return '';
+  var pc = (pa>0 && up>0) ? cuPct(pa, up) : 0;
+  return '<div style="font-size:10.5px;color:var(--text3);font-weight:400;margin-top:2px">'+
+    (cm>0?'médio '+fmt(cm):'')+(up>0?' · última compra '+fmt(up)+(i.ultCompra?' ('+fd(i.ultCompra)+')':''):'')+
+    (Math.abs(pc)>=0.5?' <span class="'+(pc>0?'nr':'ng')+'" style="font-weight:700">'+(pc>0?'▲ +':'▼ ')+pc.toFixed(1).replace('.',',')+'%</span>':'')+
+  '</div>';
+}
+
+// ── Produção rápida (pilar etc.): baixa materiais pela receita e soma o produto no estoque, sem ponto e sem diária ──
+function abrirProdRapida(){
+  if(!(db.receitas||[]).length){ alert('Cadastre primeiro a receita (ex.: Pilar 15x15 3,00 m) em ⚙️ Receitas de Produção.'); return; }
+  var mo = document.getElementById('mo-prodrap');
+  if(!mo){
+    mo = document.createElement('div'); mo.className='mo'; mo.id='mo-prodrap';
+    mo.innerHTML = '<div class="modal" style="max-width:520px"><div class="mh"><div class="mtt">🧱 Produção rápida</div><button class="btn bg2b bsm bic" onclick="closeM(\'mo-prodrap\')">✕</button></div><div class="mb2" id="prodrap-body"></div>'+
+      '<div class="mft"><button class="btn bg2b" onclick="closeM(\'mo-prodrap\')">Cancelar</button><button class="btn bp" onclick="salvarProdRapida()">✓ Confirmar</button></div></div>';
+    document.body.appendChild(mo);
+  }
+  var recs = (db.receitas||[]).map(function(rc){ var s = rc.posteId ? cuIns(rc.posteId) : null; return {rc:rc, nome: s ? s.nome : (rc.nome||'Receita')}; })
+    .sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+  var pref = recs.find(function(x){ return /pilar/i.test(x.nome); }) || recs[0];
+  var dataPonto = (document.getElementById('ponto-data')||{}).value || tod();
+  var colabs = db.colabs.filter(function(c){ return c.situacao==='ativo'; });
+  document.getElementById('prodrap-body').innerHTML =
+    '<div style="font-size:11.5px;color:var(--text3);margin-bottom:10px">Para aquela peça feita rapidinho antes ou depois da obra. Dá baixa nos materiais da receita e soma no estoque. Não mexe no ponto e não lança diária.</div>'+
+    '<div class="fld"><label>Produto</label><select id="pr-rec" onchange="rProdRapidaResumo()">'+recs.map(function(x){ return '<option value="'+x.rc.id+'"'+(x===pref?' selected':'')+'>'+esc(x.nome)+'</option>'; }).join('')+'</select></div>'+
+    '<div class="fr c2"><div class="fld"><label>Quantidade de peças</label><input type="number" id="pr-qtd" min="1" step="1" value="1" oninput="rProdRapidaResumo()"></div>'+
+    '<div class="fld"><label>Data</label><input type="date" id="pr-data" value="'+dataPonto+'"></div></div>'+
+    '<div class="fld"><label>Quem fez (opcional, só anotação)</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      colabs.map(function(c){ return '<label style="display:flex;gap:4px;align-items:center;font-size:12px;text-transform:none;color:var(--text)"><input type="checkbox" class="pr-quem" value="'+esc(c.nome)+'"> '+esc(c.nome)+'</label>'; }).join('')+
+    '</div></div>'+
+    '<div id="pr-resumo" style="margin-top:8px"></div>';
+  rProdRapidaResumo();
+  openM('mo-prodrap');
+}
+function prodRapidaItem(){
+  var rc = (db.receitas||[]).find(function(r){ return r.id === (document.getElementById('pr-rec')||{}).value; });
+  var qtd = Math.max(0, parseInt((document.getElementById('pr-qtd')||{}).value, 10) || 0);
+  if(!rc) return null;
+  var rend = Number(rc.postesMedio) || 1;
+  return {receitaId: rc.id, masseiras: qtd / rend, postesFeitos: qtd, rc: rc};
+}
+function rProdRapidaResumo(){
+  var el = document.getElementById('pr-resumo'); if(!el) return;
+  var it = prodRapidaItem(); if(!it){ el.innerHTML=''; return; }
+  var saida = it.rc.posteId ? cuIns(it.rc.posteId) : null;
+  var h = '<div style="background:var(--bg3);border-radius:6px;padding:10px;font-size:11.5px">';
+  if(saida) h += '<div style="font-weight:600;color:var(--accent);margin-bottom:4px">📥 Entra no estoque: + '+it.postesFeitos+' × '+esc(saida.nome)+'</div>';
+  else h += '<div style="color:var(--orange)">⚠️ Esta receita não tem produto de saída. Edite em ⚙️ Receitas de Produção.</div>';
+  var mats = it.rc.materiais||[];
+  if(mats.length){
+    h += '<div style="font-weight:600;color:var(--orange);margin-top:6px;margin-bottom:4px">📤 Sai do estoque:</div>';
+    mats.forEach(function(m){
+      var ins = cuIns(m.insumoId); if(!ins) return;
+      var q = (Number(m.qtd)||0) * recMult(m, it), und = m.und;
+      if(m.und==='lata' && ins.und==='metro³'){ q = q / LATAS_POR_M3; und = 'm³'; }
+      h += '<div style="margin-left:8px">- '+q.toFixed(3).replace(/\.?0+$/,'').replace('.',',')+' '+esc(und||'')+' de '+esc(ins.nome)+'</div>';
+    });
+  } else {
+    h += '<div style="color:var(--orange);margin-top:6px">⚠️ A receita ainda não tem materiais. Cadastre em ⚙️ Receitas de Produção para dar baixa.</div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+function salvarProdRapida(){
+  var it = prodRapidaItem();
+  if(!it || !(it.postesFeitos > 0)){ alert('Informe a quantidade de peças.'); return; }
+  var data = (document.getElementById('pr-data')||{}).value || tod();
+  var quem = Array.prototype.slice.call(document.querySelectorAll('#mo-prodrap .pr-quem:checked')).map(function(x){ return x.value; });
+  var saida = it.rc.posteId ? cuIns(it.rc.posteId) : null;
+  if(!saida && !confirm('Esta receita não tem produto de saída: só vai dar baixa nos materiais. Continuar?')) return;
+  var id = 'pfr_'+data+'_'+uid();
+  fsSet('producao_fabrica', id, {
+    id:id, data:data, receitaId:it.receitaId, masseiras:it.masseiras, postesFeitos:it.postesFeitos,
+    moRateada:0, rapida:true, quem:quem.join(', '), registradoEm:new Date().toISOString()
+  });
+  aplicarBaixaProducao([{receitaId:it.receitaId, masseiras:it.masseiras, postesFeitos:it.postesFeitos}]);
+  closeM('mo-prodrap');
+  alert('✅ Produção rápida registrada: '+it.postesFeitos+' × '+(saida?saida.nome:'peça')+' em '+fd(data)+'.\nMateriais baixados do estoque.');
+}
 
 </script>
 </body>
