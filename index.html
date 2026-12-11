@@ -898,6 +898,41 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
   .ceo-k .v{font-size:20px}
 }
 
+
+/* ── Relatório executivo ── */
+.rex-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rex-nav{display:flex;align-items:center;gap:8px}
+.rex-nav b{font-size:14px;font-weight:600;min-width:150px;text-align:center}
+.rex-v0{color:var(--text3)}.rex-vb{color:var(--pos)}.rex-vr{color:var(--red)}
+.rex-leitura{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.rex-leitura .ia-txt{font-size:13px;line-height:1.6;color:var(--text2)}
+.rex-leitura .ia-tit{font-size:14px;font-weight:600;margin-bottom:6px}
+.rex-leitura-p{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
+.rex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.rex-ct{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rex-ct b{font-size:13px;font-weight:600;color:var(--text)}
+.rex-ct span{font-size:11.5px;color:var(--text3)}
+.rex-vazio{font-size:12px;color:var(--text3);padding:10px 0}
+.rex-hb{display:grid;gap:7px}
+.rex-hb-r{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:12px}
+.rex-hb-n{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rex-hb-b{height:10px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.rex-hb-b i{display:block;height:100%;border-radius:3px}
+.rex-hb-v{color:var(--text);font-weight:600;white-space:nowrap;font-size:11.5px}
+.rex-orc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;padding:8px 0}
+.rex-orc b{display:block;font-size:22px;font-weight:600;color:var(--text)}
+.rex-orc span{font-size:11.5px;color:var(--text3)}
+.rex-nota{font-size:11.5px;color:var(--text3);margin:4px 0 18px}
+@media(max-width:800px){.rex-grid{grid-template-columns:1fr}.rex-nav b{min-width:0}}
+.rex-print{font-family:'DM Sans',sans-serif;color:#111}
+.rex-print-h{font-size:13px;font-weight:600;margin-bottom:10px;color:#232B78}
+@media print{
+  .rex-print .ceo-kpis{grid-template-columns:repeat(4,1fr)!important}
+  .rex-print .rex-grid{grid-template-columns:repeat(2,1fr)!important}
+  .rex-print .ceo-k,.rex-print .rex-c,.rex-print .rex-leitura{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .rex-print .ceo-tip{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1149,7 +1184,9 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
     </div>
 
     <div class="page" id="page-rel">
-      <div class="sh"><div class="stt">Relatórios Gerenciais</div></div>
+      <div class="sh"><div class="stt">Relatórios</div></div>
+      <div id="rel-exec"></div>
+      <div class="ceo-sec" style="margin-top:6px"><span class="t">Relatórios detalhados</span><span class="n">DRE, rentabilidade, fluxo de caixa e outros</span></div>
       <!-- Filtros globais -->
       <div class="card" style="margin-bottom:12px">
         <div class="card-t">Filtros</div>
@@ -15959,6 +15996,297 @@ function ceoGrafico(){
     new MutationObserver(function(){ if(!t) t = setTimeout(marca, 120); })
       .observe(document.body, {childList:true, subtree:true, characterData:true});
   }catch(e){}
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// RELATÓRIO EXECUTIVO (dez/2026) — Mês · Trimestre · Ano
+// números com comparação · gráficos · leitura do agente Controller · impressão
+// Chave do período: 'M2026-12' · 'T2026-4' · 'A2026'
+// ══════════════════════════════════════════════════════════════
+var REX = (function(){ var d = new Date(); return {tipo:'M', ano:d.getFullYear(), mes:d.getMonth()+1, tri:Math.floor(d.getMonth()/3)+1}; })();
+function rexZ(n){ return String(n).padStart(2,'0'); }
+function rexUltimoDia(a, m){ return new Date(a, m, 0).getDate(); }
+function rexChave(st){ st = st || REX; return st.tipo==='M' ? 'M'+st.ano+'-'+rexZ(st.mes) : (st.tipo==='T' ? 'T'+st.ano+'-'+st.tri : 'A'+st.ano); }
+function rexDeChave(ch){
+  var t = ch[0], r = ch.slice(1).split('-');
+  if(t==='M') return {tipo:'M', ano:+r[0], mes:+r[1], tri:Math.floor((+r[1]-1)/3)+1};
+  if(t==='T') return {tipo:'T', ano:+r[0], tri:+r[1], mes:(+r[1]-1)*3+1};
+  return {tipo:'A', ano:+r[0], mes:1, tri:1};
+}
+function rexIntervalo(st){
+  var a = st.ano, m1, m2;
+  if(st.tipo==='M'){ m1 = m2 = st.mes; } else if(st.tipo==='T'){ m1 = (st.tri-1)*3+1; m2 = m1+2; } else { m1 = 1; m2 = 12; }
+  return {iniS: a+'-'+rexZ(m1)+'-01', fimS: a+'-'+rexZ(m2)+'-'+rexZ(rexUltimoDia(a, m2)), m1:m1, m2:m2};
+}
+function rexRotulo(st){
+  if(st.tipo==='M') return MESES_LONGOS[st.mes-1].replace(/^./, function(c){ return c.toUpperCase(); })+' de '+st.ano;
+  if(st.tipo==='T') return st.tri+'º trimestre de '+st.ano;
+  return 'Ano de '+st.ano;
+}
+function rexAnterior(st){
+  var s = Object.assign({}, st);
+  if(s.tipo==='M'){ s.mes--; if(s.mes<1){ s.mes=12; s.ano--; } }
+  else if(s.tipo==='T'){ s.tri--; if(s.tri<1){ s.tri=4; s.ano--; } }
+  else s.ano--;
+  return s;
+}
+function rexAnoAnterior(st){ var s = Object.assign({}, st); s.ano--; return s; }
+function rexMesesJanela(st){
+  // meses mostrados nos gráficos: mês → 6 meses até ele; trimestre → 6 meses até o fim dele; ano → os 12 meses
+  var it = rexIntervalo(st), fim = new Date(st.ano, it.m2-1, 1), n = st.tipo==='A' ? 12 : 6, out = [];
+  for(var i = n-1; i >= 0; i--){ var d = new Date(fim.getFullYear(), fim.getMonth()-i, 1); out.push(d.getFullYear()+'-'+rexZ(d.getMonth()+1)); }
+  return out;
+}
+function rexNoPer(dt, it){ return !!dt && dt >= it.iniS && dt <= it.fimS; }
+
+// Números de um período (usado pela tela e pelos agentes)
+function rexNumeros(st){
+  var it = rexIntervalo(st);
+  var recs = db.rec.filter(function(r){ return r.status==='recebido' && rexNoPer(r.dataRec||r.data, it); });
+  var pags = db.pag.filter(function(p){ return p.status==='pago' && rexNoPer(p.dataPag||p.venc, it); });
+  var obras = db.obras.filter(function(o){ return rexNoPer(o.inicio, it); });
+  var entregues = db.obras.filter(function(o){ return o.status==='concluida' && rexNoPer(o.fim||o.inicio, it); });
+  var receita = ceoSoma(recs), despesa = ceoSoma(pags);
+  var fat = ceoSoma(obras), custo = ceoSoma(obras, function(o){ return (Number(o.custoItens)||0)+(Number(o.custoMO)||0); });
+  var orcs = (db.orcamentos||[]).filter(function(o){ return rexNoPer(o.data, it); });
+  var enviados = orcs.filter(function(o){ return o.status && o.status!=='rascunho'; });
+  var aprov = orcs.filter(function(o){ return o.status==='aprovado'; });
+  var telas = (db.producao||[]).filter(function(p){ return p.tipo!=='deposito' && p.status==='concluido' && rexNoPer(p.dataRetirada||p.dataEnvio, it); });
+  var pecas = (db.producao_fabrica||[]).filter(function(p){ return rexNoPer(p.data, it); });
+  return {
+    receita:receita, despesa:despesa, resultado:receita-despesa,
+    faturamento:fat, custoObras:custo, lucroObras:fat-custo, margem: fat>0 ? (fat-custo)/fat*100 : null,
+    metros: ceoSoma(obras, function(o){ return o.metros; }),
+    obrasIniciadas: obras.length, obrasEntregues: entregues.length,
+    orcEnviados: enviados.length, orcAprovados: aprov.length, orcRecusados: orcs.filter(function(o){ return o.status==='recusado'; }).length,
+    orcValorAprov: ceoSoma(aprov, function(o){ return o.valorSemNota; }),
+    conversao: enviados.length ? aprov.length/enviados.length*100 : null,
+    m2Tela: ceoSoma(telas, function(p){ return p.m2Entregue; }),
+    pecasFabrica: ceoSoma(pecas, function(p){ return p.postesFeitos; }),
+    _recs:recs, _pags:pags, _obras:obras
+  };
+}
+function rexDados(chave){
+  var st = rexDeChave(chave), n = rexNumeros(st), ant = rexNumeros(rexAnterior(st)), aa = rexNumeros(rexAnoAnterior(st));
+  var cat = {};
+  n._pags.forEach(function(p){ var c = p.categoria || 'Sem categoria'; cat[c] = (cat[c]||0) + (Number(p.valor)||0); });
+  var categorias = Object.keys(cat).map(function(c){ return {nome:c, valor:cat[c]}; }).sort(function(a,b){ return b.valor-a.valor; });
+  var obras = n._obras.map(function(o){
+    var c = (Number(o.custoItens)||0)+(Number(o.custoMO)||0), v = Number(o.valor)||0;
+    return {nome:(o.cliente||o.local||'Obra'), valor:v, custo:c, lucro:v-c, margem: v>0 ? (v-c)/v*100 : null, metros:Number(o.metros)||0, status:o.status};
+  }).sort(function(a,b){ return b.lucro-a.lucro; });
+  var meses = rexMesesJanela(st).map(function(ms){
+    var p = {iniS: ms+'-01', fimS: ms+'-'+rexZ(rexUltimoDia(+ms.slice(0,4), +ms.slice(5,7)))};
+    var e = ceoSoma(db.rec.filter(function(r){ return r.status==='recebido' && rexNoPer(r.dataRec||r.data, p); }));
+    var s = ceoSoma(db.pag.filter(function(x){ return x.status==='pago' && rexNoPer(x.dataPag||x.venc, p); }));
+    return {ms:ms, rot:MESES_CURTOS[+ms.slice(5,7)-1], ano:+ms.slice(0,4), e:e, s:s, r:e-s,
+      metros: ceoSoma(db.obras.filter(function(o){ return rexNoPer(o.inicio, p); }), function(o){ return o.metros; }),
+      pecas: ceoSoma((db.producao_fabrica||[]).filter(function(x){ return rexNoPer(x.data, p); }), function(x){ return x.postesFeitos; }),
+      m2Tela: ceoSoma((db.producao||[]).filter(function(x){ return x.tipo!=='deposito' && x.status==='concluido' && rexNoPer(x.dataRetirada||x.dataEnvio, p); }), function(x){ return x.m2Entregue; })};
+  });
+  var limpa = function(o){ var c = Object.assign({}, o); delete c._recs; delete c._pags; delete c._obras; return c; };
+  return {chave:chave, rotulo:rexRotulo(st), periodo:rexIntervalo(st), anterior:rexRotulo(rexAnterior(st)), mesmoPeriodoAnoPassado:rexRotulo(rexAnoAnterior(st)),
+    numeros:limpa(n), numerosAnterior:limpa(ant), numerosAnoPassado:limpa(aa), categorias:categorias, obras:obras, meses:meses};
+}
+
+// ── Leitura do agente ──
+function rexLeitura(chave){
+  return (db.ia_feed||[]).filter(function(x){ return x.dados && x.dados.tipo==='leitura_periodo' && x.dados.periodo===chave && x.status!=='arquivado'; })
+    .sort(function(a,b){ return String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')); })[0] || null;
+}
+function rexPedidos(){ var c = (db.config||[]).find(function(x){ return x.id==='leituras_pedidas'; }); return (c && c.pedidos) || {}; }
+function rexPedirLeitura(){
+  var ch = rexChave(), c = (db.config||[]).find(function(x){ return x.id==='leituras_pedidas'; }) || {id:'leituras_pedidas', pedidos:{}};
+  var ped = Object.assign({}, c.pedidos||{}); ped[ch] = {em:new Date().toISOString(), por:(AUTH.currentUser?AUTH.currentUser.email:''), rotulo:rexRotulo(REX)};
+  fsSet('config', 'leituras_pedidas', Object.assign({}, c, {id:'leituras_pedidas', pedidos:ped})).then(function(){ setTimeout(rRelExec, 300); });
+}
+function rexResumoAuto(d){
+  var n = d.numeros, a = d.numerosAnterior, out = [];
+  var dif = function(x, y){ if(!(y > 0)) return ''; var p = (x-y)/y*100; return ' ('+(p>=0?'+':'')+p.toFixed(0)+'% sobre '+d.anterior.toLowerCase()+')'; };
+  out.push('Entrou **'+fmt(n.receita)+'** e saiu **'+fmt(n.despesa)+'**'+(a.receita>0||a.despesa>0 ? ': receita'+dif(n.receita, a.receita)+', despesas'+dif(n.despesa, a.despesa) : '')+'.');
+  out.push(n.resultado >= 0 ? 'O caixa do período ficou **positivo em '+fmt(n.resultado)+'**.' : 'O caixa do período ficou **negativo em '+fmt(-n.resultado)+'**.');
+  if(n.obrasIniciadas) out.push(n.obrasIniciadas+' obra(s) iniciada(s), **'+fmt(n.faturamento)+'** de faturamento e **'+(n.metros||0).toLocaleString('pt-BR')+' m** de alambrado'+(n.margem!==null ? ', margem média de **'+n.margem.toFixed(1).replace('.',',')+'%**' : '')+'.');
+  else out.push('Nenhuma obra iniciada no período.');
+  if(d.categorias.length){ var c0 = d.categorias[0]; out.push('Maior despesa: **'+c0.nome+'**, '+fmt(c0.valor)+(n.despesa>0 ? ' ('+Math.round(c0.valor/n.despesa*100)+'% do total)' : '')+'.'); }
+  var baixas = d.obras.filter(function(o){ return o.margem!==null && o.margem < 20; });
+  if(d.obras.length) out.push('Obra mais lucrativa: **'+d.obras[0].nome+'** ('+fmt(d.obras[0].lucro)+').'+(baixas.length ? ' Margem abaixo de 20%: '+baixas.map(function(o){ return o.nome; }).join(', ')+'.' : ''));
+  if(n.orcEnviados) out.push('Orçamentos: '+n.orcEnviados+' enviado(s), '+n.orcAprovados+' aprovado(s)'+(n.conversao!==null ? ' (**'+Math.round(n.conversao)+'%** de conversão)' : '')+'.');
+  return out.map(function(t){ return '- '+t; }).join('\n');
+}
+
+// ── Gráficos (SVG, sem bibliotecas) ──
+function rexEscala(max){
+  max = max || 1; var pot = Math.pow(10, Math.floor(Math.log10(max))), passo = pot;
+  [1,2,2.5,5,10].some(function(m){ if(max/(m*pot) <= 4){ passo = m*pot; return true; } return false; });
+  return {topo: Math.ceil(max/passo)*passo, passo: passo};
+}
+function rexBarra(x, y0, y1, w, cor){
+  var top = Math.min(y0, y1), base = Math.max(y0, y1), hh = base-top; if(hh < 0.5) return '';
+  var r = Math.min(4, hh, w/2), up = y1 < y0;
+  if(up) return '<path d="M'+x+','+base+' V'+(top+r)+' Q'+x+','+top+' '+(x+r)+','+top+' H'+(x+w-r)+' Q'+(x+w)+','+top+' '+(x+w)+','+(top+r)+' V'+base+' Z" fill="'+cor+'"/>';
+  return '<path d="M'+x+','+top+' V'+(base-r)+' Q'+x+','+base+' '+(x+r)+','+base+' H'+(x+w-r)+' Q'+(x+w)+','+base+' '+(x+w)+','+(base-r)+' V'+top+' Z" fill="'+cor+'"/>';
+}
+// series: [{nome, cor, valores}] · fmtV: rótulo do eixo · tips: html por coluna · permite negativos
+function rexColunas(rot, series, fmtV, tips){
+  var W = 600, H = 220, L = 54, R = 8, T = 10, B = 26, pw = W-L-R, ph = H-T-B;
+  var todos = []; series.forEach(function(s){ todos = todos.concat(s.valores); });
+  var mx = Math.max(0, Math.max.apply(null, todos)), mn = Math.min(0, Math.min.apply(null, todos));
+  var sc = rexEscala(Math.max(mx, -mn)), topo = mx > 0 ? Math.ceil(mx/sc.passo)*sc.passo : 0, fundo = mn < 0 ? Math.floor(mn/sc.passo)*sc.passo : 0;
+  if(topo === fundo) topo = sc.passo;
+  var y = function(v){ return T + (topo - v)/(topo - fundo)*ph; };
+  var gw = pw/rot.length, ns = series.length, bw = Math.min(26, (gw-16-(ns-1)*2)/ns);
+  var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+  for(var g = fundo; g <= topo + 1e-6; g += sc.passo){
+    svg += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--border)"/>'+
+      '<text x="'+(L-8)+'" y="'+(y(g)+4)+'" text-anchor="end" font-size="11" fill="var(--text3)">'+fmtV(g)+'</text>';
+  }
+  if(fundo < 0) svg += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="var(--text3)"/>';
+  rot.forEach(function(rt, k){
+    var x0 = L + k*gw + (gw - (bw*ns + 2*(ns-1)))/2;
+    series.forEach(function(s, j){
+      var v = s.valores[k] || 0, cor = (s.corNeg && v < 0) ? s.corNeg : s.cor;
+      svg += rexBarra(x0 + j*(bw+2), y(0), y(v), bw, cor);
+    });
+    svg += '<text x="'+(L+k*gw+gw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11.5" fill="var(--text2)">'+rt+'</text>';
+    svg += '<rect x="'+(L+k*gw)+'" y="'+T+'" width="'+gw+'" height="'+ph+'" fill="transparent" data-tip="'+esc_attr(tips[k]||'')+'"/>';
+  });
+  return svg + '</svg>';
+}
+function esc_attr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function rexHBar(itens, fmtV){
+  if(!itens.length) return '<div class="rex-vazio">Sem dados no período.</div>';
+  var max = Math.max.apply(null, itens.map(function(i){ return Math.abs(i.valor); })) || 1;
+  return '<div class="rex-hb">'+itens.map(function(i){
+    var w = Math.max(1, Math.abs(i.valor)/max*100);
+    return '<div class="rex-hb-r" title="'+esc_attr(i.nome+': '+fmtV(i.valor)+(i.extra?' · '+i.extra:''))+'"><div class="rex-hb-n">'+esc(i.nome)+'</div>'+
+      '<div class="rex-hb-b"><i style="width:'+w.toFixed(1)+'%;background:'+(i.valor<0?'var(--red)':'var(--s1)')+'"></i></div>'+
+      '<div class="rex-hb-v'+(i.valor<0?' neg':'')+'">'+fmtV(i.valor)+'</div></div>';
+  }).join('')+'</div>';
+}
+function rexLigarTips(host){
+  var tip = host.querySelector('.ceo-tip'); if(!tip) return;
+  host.querySelectorAll('rect[data-tip]').forEach(function(rc){
+    var mostrar = function(){
+      var h = rc.getAttribute('data-tip'); if(!h) return;
+      tip.innerHTML = h; tip.style.display = 'block';
+      var box = host.getBoundingClientRect(), r2 = rc.getBoundingClientRect();
+      tip.style.left = Math.max(4, Math.min(box.width - tip.offsetWidth - 4, r2.left - box.left + r2.width/2 - tip.offsetWidth/2))+'px';
+      tip.style.top = '30px';
+    };
+    rc.addEventListener('mouseenter', mostrar); rc.addEventListener('click', mostrar);
+    rc.addEventListener('mouseleave', function(){ tip.style.display = 'none'; });
+  });
+}
+
+// ── Tela ──
+function rexSetTipo(t){ REX.tipo = t; rRelExec(); }
+function rexPasso(n){
+  if(REX.tipo==='M'){ REX.mes += n; if(REX.mes<1){ REX.mes=12; REX.ano--; } if(REX.mes>12){ REX.mes=1; REX.ano++; } REX.tri = Math.floor((REX.mes-1)/3)+1; }
+  else if(REX.tipo==='T'){ REX.tri += n; if(REX.tri<1){ REX.tri=4; REX.ano--; } if(REX.tri>4){ REX.tri=1; REX.ano++; } REX.mes = (REX.tri-1)*3+1; }
+  else REX.ano += n;
+  rRelExec();
+}
+function rexVar(atual, base, inverso){
+  if(base===null || base===undefined || !(Math.abs(base) > 0) || atual===null) return '<span class="rex-v0">—</span>';
+  var p = (atual-base)/Math.abs(base)*100, bom = inverso ? p <= 0 : p >= 0;
+  return '<span class="'+(Math.abs(p) < 0.5 ? 'rex-v0' : (bom ? 'rex-vb' : 'rex-vr'))+'">'+(p>=0?'▲ +':'▼ ')+Math.abs(p).toFixed(0)+'%</span>';
+}
+function rRelExec(){
+  var host = document.getElementById('rel-exec'); if(!host) return;
+  var ch = rexChave(), d = rexDados(ch), n = d.numeros, a = d.numerosAnterior, aa = d.numerosAnoPassado;
+  var tipoBtn = function(t, nome){ return '<button class="'+(REX.tipo===t?'on':'')+'" onclick="rexSetTipo(\''+t+'\')">'+nome+'</button>'; };
+  var h = '<div class="rex-top">'+
+    '<div class="cal-vis">'+tipoBtn('M','Mês')+tipoBtn('T','Trimestre')+tipoBtn('A','Ano')+'</div>'+
+    '<div class="rex-nav"><button class="btn bg2b bsm bic" onclick="rexPasso(-1)" title="Período anterior">‹</button><b>'+d.rotulo+'</b><button class="btn bg2b bsm bic" onclick="rexPasso(1)" title="Próximo período">›</button></div>'+
+    '<span style="flex:1"></span>'+
+    '<button class="btn bg2b bsm" onclick="rexImprimir()">Imprimir / PDF</button>'+
+  '</div>';
+  // números
+  var k = function(rot, val, cls, atual, base1, base2, inverso){
+    return '<div class="ceo-k" style="cursor:default"><div class="l">'+rot+'</div><div class="v'+(cls?' '+cls:'')+'">'+val+'</div>'+
+      '<div class="s">'+rexVar(atual, base1, inverso)+' vs '+d.anterior.toLowerCase().replace(/ de \d{4}$/,'')+' · '+rexVar(atual, base2, inverso)+' vs ano passado</div></div>';
+  };
+  h += '<div class="ceo-kpis">'+
+    k('Receita (recebido)', fmt(n.receita), '', n.receita, a.receita, aa.receita)+
+    k('Despesas (pago)', fmt(n.despesa), '', n.despesa, a.despesa, aa.despesa, true)+
+    k('Resultado de caixa', fmt(n.resultado), n.resultado<0?'neg':'', n.resultado, a.resultado, aa.resultado)+
+    k('Faturamento de obras', fmt(n.faturamento), '', n.faturamento, a.faturamento, aa.faturamento)+
+    k('Margem das obras', n.margem===null?'—':n.margem.toFixed(1).replace('.',',')+'%', n.margem!==null&&n.margem<0?'neg':'', n.margem, a.margem, aa.margem)+
+    k('Metros instalados', (n.metros||0).toLocaleString('pt-BR')+' m', '', n.metros, a.metros, aa.metros)+
+    k('Obras iniciadas', String(n.obrasIniciadas), '', n.obrasIniciadas, a.obrasIniciadas, aa.obrasIniciadas)+
+    k('Conversão de orçamentos', n.conversao===null?'—':Math.round(n.conversao)+'%', '', n.conversao, a.conversao, aa.conversao)+
+  '</div>';
+  // leitura
+  var lt = rexLeitura(ch), ped = rexPedidos()[ch];
+  h += '<div class="ceo-sec"><span class="t">Leitura do período</span><span class="n">'+(lt ? 'por '+esc(iaAgente(lt.agente).nome)+' · '+iaQuando(lt.criadoEm) : 'resumo automático')+'</span></div>';
+  h += '<div class="rex-leitura">';
+  if(lt) h += '<div class="ia-tit">'+esc(lt.titulo)+'</div><div class="ia-txt">'+iaTexto(lt.texto)+'</div>';
+  else h += '<div class="ia-txt">'+iaTexto(rexResumoAuto(d))+'</div>';
+  var pedTxt = ped ? (lt && lt.criadoEm > ped.em ? '' : 'Leitura pedida em '+fd(ped.em.slice(0,10))+' às '+ped.em.slice(11,16)+'. O agente entrega na próxima rodada, em até 1 hora com o computador ligado.') : '';
+  h += '<div class="rex-leitura-p">'+(pedTxt ? '<span>'+pedTxt+'</span>' : '<span>'+(lt ? 'Quer uma leitura atualizada?' : 'O agente Controller analisa os números, explica o que mudou e sugere o que fazer.')+'</span>')+
+       '<button class="btn bp bsm" onclick="rexPedirLeitura()">'+(lt ? 'Pedir nova leitura' : 'Pedir leitura ao agente')+'</button></div>';
+  h += '</div>';
+  // gráficos
+  var rot = d.meses.map(function(m){ return m.rot; });
+  var tipM = function(f){ return d.meses.map(f); };
+  var card = function(tit, sub, corpo, leg){ return '<div class="ceo-chart rex-c"><div class="rex-ct"><b>'+tit+'</b><span>'+sub+'</span></div>'+(leg||'')+corpo+'<div class="ceo-tip"></div></div>'; };
+  var janela = d.meses.length+' meses até '+d.meses[d.meses.length-1].rot+'/'+d.meses[d.meses.length-1].ano;
+  h += '<div class="rex-grid">';
+  h += card('Entradas e saídas', janela,
+    rexColunas(rot, [{nome:'Entradas', cor:'var(--s1)', valores:tipM(function(m){ return m.e; })},{nome:'Saídas', cor:'var(--s2)', valores:tipM(function(m){ return m.s; })}],
+      function(v){ return ceoFmtCurto(v).replace('R$ ',''); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>Entradas: <b>'+fmt(m.e)+'</b><br>Saídas: <b>'+fmt(m.s)+'</b>'; })),
+    '<div class="ceo-leg"><span><i style="background:var(--s1)"></i>Entradas (recebido)</span><span><i style="background:var(--s2)"></i>Saídas (pago)</span></div>');
+  h += card('Resultado por mês', 'entradas − saídas',
+    rexColunas(rot, [{nome:'Resultado', cor:'var(--s1)', corNeg:'var(--red)', valores:tipM(function(m){ return m.r; })}],
+      function(v){ return ceoFmtCurto(v).replace('R$ ',''); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>Resultado: <b class="'+(m.r<0?'neg':'')+'">'+fmt(m.r)+'</b>'; })));
+  var cats = d.categorias.slice(0, 7), resto = d.categorias.slice(7).reduce(function(s,c){ return s+c.valor; }, 0);
+  if(resto > 0) cats.push({nome:'Outras', valor:resto});
+  h += card('Despesas por categoria', d.rotulo, rexHBar(cats, fmt));
+  h += card('Lucro por obra', 'obras iniciadas no período', rexHBar(d.obras.slice(0, 10).map(function(o){ return {nome:o.nome, valor:o.lucro, extra:'margem '+(o.margem===null?'—':o.margem.toFixed(1).replace('.',',')+'%')+' · '+o.metros+' m'}; }), fmt));
+  h += card('Metros instalados', janela,
+    rexColunas(rot, [{nome:'Metros', cor:'var(--s1)', valores:tipM(function(m){ return m.metros; })}], function(v){ return Math.round(v).toLocaleString('pt-BR'); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>'+Math.round(m.metros).toLocaleString('pt-BR')+' m'; })));
+  h += card('Telas retiradas do Edilson', janela,
+    rexColunas(rot, [{nome:'m²', cor:'var(--s1)', valores:tipM(function(m){ return m.m2Tela; })}], function(v){ return Math.round(v).toLocaleString('pt-BR'); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>'+m.m2Tela.toFixed(1).replace('.',',')+' m²'; })));
+  var temPecas = d.meses.some(function(m){ return m.pecas > 0; });
+  h += card('Produção da fábrica', janela, temPecas ?
+    rexColunas(rot, [{nome:'Peças', cor:'var(--s1)', valores:tipM(function(m){ return m.pecas; })}], function(v){ return Math.round(v); },
+      tipM(function(m){ return '<b>'+m.rot+'/'+m.ano+'</b><br>'+Math.round(m.pecas)+' peças'; })) :
+    '<div class="rex-vazio">Sem produção registrada nesses meses. Ela entra quando as masseiras e as peças são preenchidas ao confirmar o ponto.</div>');
+  h += card('Orçamentos', d.rotulo,
+    '<div class="rex-orc">'+
+      '<div><b>'+n.orcEnviados+'</b><span>enviados</span></div>'+
+      '<div><b>'+n.orcAprovados+'</b><span>aprovados</span></div>'+
+      '<div><b>'+n.orcRecusados+'</b><span>recusados</span></div>'+
+      '<div><b>'+(n.conversao===null?'—':Math.round(n.conversao)+'%')+'</b><span>conversão</span></div>'+
+    '</div><div class="rex-vazio" style="padding-top:6px">Valor aprovado: <b>'+fmt(n.orcValorAprov)+'</b></div>');
+  h += '</div>';
+  h += '<div class="rex-nota">Receita e despesas pelo dia em que o dinheiro entrou ou saiu. Faturamento, margem e metros pelas obras iniciadas no período. Os relatórios detalhados (DRE, rentabilidade, fluxo de caixa…) continuam logo abaixo.</div>';
+  host.innerHTML = h;
+  host.querySelectorAll('.rex-c').forEach(rexLigarTips);
+}
+function rexImprimir(){
+  var root = document.getElementById('orc-print-root'), host = document.getElementById('rel-exec'); if(!root || !host) return;
+  var tema = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme','light');
+  rRelExec();
+  root.innerHTML = '<div class="rex-print"><div class="rex-print-h">ALAMBRATEC · Relatório executivo · '+esc(rexRotulo(REX))+'</div>'+host.innerHTML+'</div>';
+  root.querySelectorAll('.rex-top button, .rex-leitura-p').forEach(function(b){ b.remove(); });
+  var volta = function(){ root.innerHTML=''; if(tema) document.documentElement.setAttribute('data-theme', tema); else document.documentElement.removeAttribute('data-theme'); rRelExec(); window.removeEventListener('afterprint', volta); };
+  window.addEventListener('afterprint', volta);
+  setTimeout(function(){ window.print(); }, 250);
+}
+// abre junto com a página de Relatórios
+(function(){
+  var _s = showRel;
+  showRel = function(){ var r = _s.apply(this, arguments); try{ rRelExec(); }catch(e){ console.error(e); } return r; };
+  // os agentes leem os números prontos de qualquer período
+  try{ window.AlambratecIA.relatorioPeriodo = function(chave){ return JSON.parse(JSON.stringify(rexDados(chave || rexChave()))); };
+       window.AlambratecIA.leiturasPedidas = function(){ return JSON.parse(JSON.stringify(rexPedidos())); }; }catch(e){}
 })();
 
 </script>
