@@ -15757,10 +15757,6 @@ function rDashCEO(){
 
   // 1) Caixa do mês
   var ent = ceoSoma(ceoEntradasMes(ms)), sai = ceoSoma(ceoSaidasMes(ms)), res = ent - sai;
-  // 2) Próximos 30 dias (inclui o que já está atrasado)
-  var recP = db.rec.filter(function(r){ return r.status!=='recebido' && (r.data||'') && r.data <= em30; });
-  var pagP = db.pag.filter(function(p){ return p.status!=='pago' && (p.venc||'') && p.venc <= em30; });
-  var e30 = ceoSoma(recP), s30 = ceoSoma(pagP), r30 = e30 - s30;
   // 3) Faturamento x meta
   var om = obrasDoMes(now);
   var fat = ceoSoma(om);
@@ -15774,16 +15770,26 @@ function rDashCEO(){
   var k = function(rot, val, sub, cls, onclick, extra){
     return '<div class="ceo-k" onclick="'+onclick+'"><div class="l">'+rot+'</div><div class="v'+(cls?' '+cls:'')+'">'+val+'</div><div class="s">'+sub+'</div>'+(extra||'')+'</div>';
   };
+  // A receber / a pagar (tudo que está pendente)
+  var recPend = db.rec.filter(function(r){ return r.status!=='recebido'; });
+  var pagPend = db.pag.filter(function(p){ return p.status!=='pago'; });
+  var recAtr = ceoSoma(recPend.filter(function(r){ return r.data && r.data < hoje; }));
+  var pagVenc = ceoSoma(pagPend.filter(function(p){ return p.venc && p.venc < hoje; }));
+  var ativas = db.obras.filter(function(o){ return o.status==='andamento'; });
   var h = '<div class="ceo-kpis">'+
-    k('Caixa de '+mesNome, fmt(res), 'Entrou '+ceoFmtCurto(ent)+' · saiu '+ceoFmtCurto(sai), res<0?'neg':'', "nav('recebidos')")+
-    k('Próximos 30 dias', fmt(r30), 'A receber '+ceoFmtCurto(e30)+' · a pagar '+ceoFmtCurto(s30), r30<0?'neg':'', "nav('receber')")+
+    k('Caixa real de '+mesNome, fmt(res), 'Recebido − pago no mês', res<0?'neg':'', "ceoIr('caixa')")+
+    k('Recebido em '+mesNome, fmt(ent), ceoEntradasMes(ms).length+' entrada(s)', '', "ceoIr('recebidos')")+
+    k('Pago em '+mesNome, fmt(sai), ceoSaidasMes(ms).length+' saída(s)', '', "ceoIr('pagos')")+
     k('Faturamento de '+mesNome, fmt(fat),
-      pctMeta===null ? om.length+' obra(s) · sem meta definida' : Math.round(pctMeta)+'% da meta de '+ceoFmtCurto(metaV),
-      '', "nav('obras')",
+      pctMeta===null ? om.length+' obra(s) no mês' : Math.round(pctMeta)+'% da meta de '+ceoFmtCurto(metaV),
+      '', "ceoIr('faturamento')",
       pctMeta===null ? '' : '<div class="ceo-bar"><i style="width:'+Math.min(100,Math.max(0,pctMeta)).toFixed(0)+'%"></i></div>')+
+    k('A receber', fmt(ceoSoma(recPend)), recPend.length+' parcela(s)'+(recAtr>0?' · <span class="neg">'+ceoFmtCurto(recAtr)+' atrasado</span>':''), '', "ceoIr('receber')")+
+    k('A pagar', fmt(ceoSoma(pagPend)), pagPend.length+' conta(s)'+(pagVenc>0?' · <span class="neg">'+ceoFmtCurto(pagVenc)+' vencido</span>':''), '', "ceoIr('pagar')")+
+    k('Obras ativas', String(ativas.length), ativas.length ? ativas.slice(0,2).map(function(o){ return esc(o.cliente||o.local||''); }).join(' · ')+(ativas.length>2?' e mais '+(ativas.length-2):'') : 'Nenhuma em andamento', '', "ceoIr('ativas')")+
     k('Margem das obras', margem===null ? '—' : margem.toFixed(1).replace('.',',')+'%',
       margem===null ? 'Nenhuma obra iniciada no mês' : 'Lucro de '+ceoFmtCurto(fat-custo)+' em '+om.length+' obra(s)',
-      margem!==null && margem < 0 ? 'neg' : '', "nav('obras')")+
+      margem!==null && margem < 0 ? 'neg' : '', "ceoIr('faturamento')")+
   '</div>';
 
   // Para resolver hoje
@@ -15807,6 +15813,27 @@ function rDashCEO(){
   // o cartão dos agentes passa a morar ao lado do gráfico
   var ia = document.getElementById('dash-ia-card');
   if(ia && !ia.innerHTML.trim()) ia.innerHTML = '<div class="ia-dash"><div class="ia-txt" style="color:var(--text3)">Sem briefing novo dos agentes.</div></div>';
+}
+
+// Toque num número do Início: abre a tela certa já filtrada
+function ceoIr(dest){
+  var ms = ceoMesStr(new Date());
+  var setV = function(id, v){ var el = document.getElementById(id); if(el){ el.value = v; } return el; };
+  if(dest==='receber'){ nav('receber'); return; }
+  if(dest==='pagar'){ nav('pagar'); return; }
+  if(dest==='recebidos'){ nav('recebidos'); setV('recd-mes', ms); if(typeof rRecebidos==='function') rRecebidos(); return; }
+  if(dest==='pagos'){ nav('pagos'); setV('pgd-mes', ms); var c = document.getElementById('pgd-classif'); if(c) c.value='todos'; if(typeof rPagos==='function') rPagos(); return; }
+  if(dest==='caixa'){ nav('rel'); setV('rel-periodo','mes'); setV('rel-tipo','fluxo'); if(typeof aplicarFiltrosRel==='function') aplicarFiltrosRel(); return; }
+  if(dest==='faturamento' || dest==='ativas'){
+    nav('obras');
+    setV('obra-busca','');
+    setV('obra-grp','inicio'); if(typeof obraTrocaCriterio==='function'){ try{ obraTrocaCriterio(); }catch(e){} }
+    setV('obra-f', dest==='ativas' ? 'andamento' : 'todos');
+    var m = document.getElementById('obra-mes');
+    if(m){ m.value = dest==='ativas' ? 'todos' : ms; if(dest!=='ativas' && m.value!==ms) m.value='todos'; }
+    if(typeof rObras==='function') rObras();
+    return;
+  }
 }
 
 function ceoPendencias(hoje){
