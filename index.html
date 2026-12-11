@@ -15314,24 +15314,25 @@ function cuMediasFabrica(){
     var ds = todas.map(function(p){return p.data;}).sort();
     meses = Math.max(1, (new Date(ds[ds.length-1]) - new Date(ds[0]))/86400000/30);
   }
-  var porRec = {}, moTot = 0, pecasMO = 0, pecasTot = 0;
+  // Mão de obra e energia por MASSEIRA (o tempo de fábrica gira em torno da masseira), depois ÷ peças por masseira.
+  // Assim um dia fraco ou uma peça avulsa não distorcem o custo.
+  var moTot = 0, massMO = 0, massTot = 0, pecasTot = 0;
   prods.forEach(function(p){
-    var pec = Number(p.postesFeitos)||0;
-    pecasTot += pec;
+    var ms = Number(p.masseiras)||0;
+    massTot += ms; pecasTot += Number(p.postesFeitos)||0;
     if(p.rapida) return; // produção rápida não tem diária própria (a diária foi paga na obra)
-    var mo = Number(p.moRateada)||0;
-    var r = porRec[p.receitaId] = porRec[p.receitaId] || {mo:0, pecas:0};
-    r.mo += mo; r.pecas += pec; moTot += mo; pecasMO += pec;
+    moTot += Number(p.moRateada)||0; massMO += ms;
   });
-  var energiaPer = cuCfg().energiaMes * meses;
+  var moMass = massMO > 0 ? moTot/massMO : 0;
+  var enMass = massTot > 0 ? cuCfg().energiaMes * meses / massTot : 0;
   return {
-    moPorPeca: function(receitaId){
-      var r = porRec[receitaId];
-      if(r && r.pecas > 0) return {v: r.mo/r.pecas, fonte: r.pecas+' peças · '+periodo};
-      if(pecasMO > 0) return {v: moTot/pecasMO, fonte: 'média geral da fábrica · '+periodo};
+    moPorPeca: function(receitaId, rend){
+      rend = Number(rend)||1;
+      if(moMass > 0) return {v: moMass/rend, fonte: fmt(moMass)+' por masseira ÷ '+rend+' peça(s) · '+periodo};
       return {v: 0, fonte: 'sem dado: registre a produção do dia ao confirmar o ponto'};
     },
-    energiaPorPeca: pecasTot > 0 ? energiaPer/pecasTot : 0,
+    energiaPorPeca: function(rend){ return enMass/(Number(rend)||1); },
+    moPorMasseira: moMass,
     pecas90: pecasTot,
     periodo: periodo
   };
@@ -15381,8 +15382,8 @@ function cuProdutos(base, sim){
       mat += sub;
       itens.push({id:ins.id, nome:ins.nome, valor:sub});
     });
-    var mo = mf.moPorPeca(rc.id);
-    var en = mf.energiaPorPeca;
+    var mo = mf.moPorPeca(rc.id, rend);
+    var en = mf.energiaPorPeca(rend);
     out.push({
       id:'rec_'+rc.id, tipo:'receita', saidaId: saida ? saida.id : '', nome: saida ? saida.nome : (rc.nome||'Receita sem produto'),
       und:'un', rend:rend,
