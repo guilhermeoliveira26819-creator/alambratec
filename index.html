@@ -1018,6 +1018,18 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
 .rp-leit li{margin-bottom:1.2mm}
 .rp-nota-l{height:9mm;border-bottom:1px solid #D6D9E3}
 .rp-capa-ano.p{font-size:40pt;letter-spacing:0}
+.ctg-p{font-family:'DM Sans',sans-serif;color:#111;font-size:10pt}
+.ctg-h{font-size:15pt;color:#232B78;margin-bottom:2mm}
+.ctg-s{font-size:9.5pt;color:#444;margin-bottom:5mm}
+.ctg-p table{width:100%;border-collapse:collapse}
+.ctg-p thead{display:table-header-group}
+.ctg-p thead tr{background:transparent !important}
+.ctg-p th{text-align:left;font-size:8pt;text-transform:uppercase;color:#555 !important;border-bottom:1.5px solid #232B78;padding:2mm;background:transparent !important}
+.ctg-p td{border-bottom:1px solid #ccc;padding:2.6mm 2mm;color:#111 !important}
+.ctg-p tr{break-inside:avoid}
+.ctg-p .r{text-align:right}
+.ctg-p .w{width:28mm;border-left:1px solid #ddd}
+.ctg-p tr.c td{font-weight:700;font-size:8.5pt;text-transform:uppercase;letter-spacing:1px;color:#232B78 !important;border-bottom:1.5px solid #232B78;padding-top:5mm}
 @media print{
   .rex-print .ceo-kpis{grid-template-columns:repeat(4,1fr)!important}
   .rex-print .rex-grid{grid-template-columns:repeat(2,1fr)!important}
@@ -16929,6 +16941,28 @@ function rpPdfHtml(d){
       prods.map(function(p){ return '<tr><td class="tb">'+esc(p.nome)+'</td><td class="r">'+(p.qtd ? rpN(p.qtd, 2)+' '+esc(p.und||'') : '—')+'</td><td class="r">'+p.nObras+'</td><td class="r">'+rpR(p.custo)+'</td><td class="r">'+(D.custoMat>0?rpP(p.custo/D.custoMat*100):'—')+'</td></tr>'; }).join('')+
       '</tbody></table>') : ''));
 
+  // ── metas do próximo ano (quando já planejadas) ──
+  var anoMeta = anual ? d.st.ano + 1 : null, mtLin = [], mtTot = 0, mtOb = 0;
+  if(anoMeta){
+    mtLin = mtMeses(anoMeta).map(function(m, i){ return {ms:m, rot:rpMesC(m), nome:rpMes(m), dentro:true, fat:mtMeta(m,'faturamento'), ob:mtMeta(m,'obras'), ant:(mm.filter(function(z){ return z.dentro; })[i]||{}).vend||0}; });
+    mtTot = ceoSoma(mtLin, function(x){ return x.fat; }); mtOb = ceoSoma(mtLin, function(x){ return x.ob; });
+  }
+  if(mtTot > 0){
+    var cresM = d.vendido > 0 ? (mtTot/d.vendido-1)*100 : null;
+    h += pg('Metas', 'Metas para '+anoMeta, 'O que queremos vender em '+anoMeta+', mês a mês, ao lado do que foi vendido em '+d.st.ano+'.',
+      '<div class="rp-ks">'+
+        kpi('Meta de vendas', rpR(mtTot), cresM !== null ? (cresM>=0?'+':'')+cresM.toFixed(0).replace('.',',')+'% sobre '+d.st.ano : '')+
+        kpi('Média por mês', rpR(mtTot/12), d.st.ano+': '+rpR(d.vendido/12))+
+        kpi('Obras', mtOb ? rpN(mtOb) : '—', mtOb ? 'cerca de '+rpN(mtOb/12, 1)+' por mês' : 'sem meta de obras')+
+        kpi('Valor médio por obra', mtOb ? rpR(mtTot/mtOb) : '—', d.obras.length ? d.st.ano+': '+rpR(d.vendido/d.obras.length) : '')+
+      '</div>'+
+      bloco('Meta '+anoMeta+' × vendido '+d.st.ano, '<i class="rp-lg" style="background:'+RP_COR.s2+'"></i>Meta '+anoMeta+' <i class="rp-lg" style="background:'+RP_COR.s1+'"></i>Vendido '+d.st.ano,
+        rpColunas(mtLin, [{cor:RP_COR.s2, vals:mtLin.map(function(x){ return x.fat; })}, {cor:RP_COR.s1, vals:mtLin.map(function(x){ return x.ant; })}], {h:220}))+
+      '<table class="rp-t"><thead><tr><th>Mês</th><th class="r">Vendido '+d.st.ano+'</th><th class="r">Meta '+anoMeta+'</th><th class="r">Diferença</th><th class="r">Obras (meta)</th></tr></thead><tbody>'+
+      mtLin.map(function(x){ return '<tr><td class="tb">'+x.nome+'</td><td class="r">'+rpR(x.ant)+'</td><td class="r"><b>'+rpR(x.fat)+'</b></td><td class="r'+(x.fat-x.ant<0?' neg':'')+'">'+(x.fat-x.ant>=0?'+ ':'')+rpR(x.fat-x.ant)+'</td><td class="r">'+(x.ob||'—')+'</td></tr>'; }).join('')+
+      '<tr class="rp-tot"><td>Total</td><td class="r">'+rpR(d.vendido)+'</td><td class="r">'+rpR(mtTot)+'</td><td class="r">'+(mtTot-d.vendido>=0?'+ ':'')+rpR(mtTot-d.vendido)+'</td><td class="r">'+(mtOb||'—')+'</td></tr></tbody></table>');
+  }
+
   // ── 7. para conversar ──
   var pts = [];
   var baixas = lucroOb.filter(function(x){ return x.mg !== null && x.mg < 20; });
@@ -16940,6 +16974,7 @@ function rpPdfHtml(d){
   if(d.orc.env) pts.push('<b>'+rpP(d.orc.conv)+'</b> dos orçamentos enviados foram aprovados ('+d.orc.ap+' de '+d.orc.env+'). O que fez os outros não fecharem?');
   if(d.nAtrasado) pts.push('Hoje há <b>'+rpR(d.atrasado)+'</b> em '+d.nAtrasado+' recebimento(s) vencido(s), de '+rpR(d.aReceber)+' a receber no total.');
   else if(d.nAReceber) pts.push('Hoje ainda há <b>'+rpR(d.aReceber)+'</b> a receber ('+d.nAReceber+' parcelas) e <b>'+rpR(d.aPagar)+'</b> a pagar.');
+  if(mtTot > 0) pts.push('A meta de '+anoMeta+' é <b>'+rpR(mtTot)+'</b>'+(d.vendido>0?' ('+((mtTot/d.vendido-1)*100>=0?'+':'')+((mtTot/d.vendido-1)*100).toFixed(0)+'% sobre '+d.st.ano+')':'')+(mtOb?', cerca de <b>'+rpN(mtOb/12,1)+' obras por mês</b>':'')+'. O que precisa mudar para chegar lá: mais orçamentos, conversão maior ou obras maiores?');
   if(melhor && pior && melhor !== pior) pts.push('Diferença entre o melhor mês ('+melhor.nome+', '+rpR(melhor.vend)+') e o mais fraco ('+pior.nome+', '+rpR(pior.vend)+'). Dá para encher os meses fracos?');
   var lt = d.leitura, leit = '';
   if(lt){
@@ -16983,6 +17018,273 @@ function rexPdf(){
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(ir); else ir();
 }
 rexImprimir = rexPdf;
+
+
+// ══════════════════════════════════════════════════════════════
+// METAS DO ANO (dez/2026) — meta mês a mês × realizado, planejamento do ano
+// Realizado = obras iniciadas no mês (mesmo critério do Início e dos Relatórios)
+// ══════════════════════════════════════════════════════════════
+var MT_ANO = (function(){ var d = new Date(); return d.getMonth() === 11 ? d.getFullYear()+1 : d.getFullYear(); })();
+var MT_PLANO = null;
+function mtMeses(ano){ var o = []; for(var m = 1; m <= 12; m++) o.push(ano+'-'+String(m).padStart(2,'0')); return o; }
+function mtMeta(ms, tipo){ var m = (db.metas||[]).find(function(x){ return x.mes===ms && x.tipo===tipo; }); return m ? Number(m.valor)||0 : 0; }
+function mtReal(ms){
+  var ob = db.obras.filter(function(o){ return String(o.inicio||'').slice(0,7) === ms; });
+  return {fat:ceoSoma(ob), obras:ob.length, metros:ceoSoma(ob, function(o){ return o.metros; })};
+}
+function mtPasso(n){ MT_ANO += n; rMetas(); }
+rMetas = function(){
+  var g = document.getElementById('metas-g'); if(!g) return;
+  var pg = document.getElementById('page-metas'), sh = pg && pg.querySelector('.sh');
+  if(sh) sh.innerHTML = '<div class="stt">Metas</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+
+    '<div class="rex-nav"><button class="btn bg2b bsm bic" onclick="mtPasso(-1)">‹</button><b>'+MT_ANO+'</b><button class="btn bg2b bsm bic" onclick="mtPasso(1)">›</button></div>'+
+    '<button class="btn bp" onclick="abrirPlanoMetas()">Planejar o ano</button><button class="btn bg2b" onclick="openM(\'mo-meta\')">+ Meta de um mês</button></div>';
+  g.className = ''; g.style.display = 'block';
+  var hojeMs = tod().slice(0,7), meses = mtMeses(MT_ANO);
+  var lin = meses.map(function(ms){
+    var r = mtReal(ms);
+    return {ms:ms, rot:rpMesC(ms), nome:rpMes(ms), mFat:mtMeta(ms,'faturamento'), mOb:mtMeta(ms,'obras'), mMet:mtMeta(ms,'metros'), r:r, passou: ms < hojeMs, atual: ms === hojeMs, futuro: ms > hojeMs};
+  });
+  var metaAno = ceoSoma(lin, function(l){ return l.mFat; }), realAno = ceoSoma(lin, function(l){ return l.r.fat; });
+  var metaAteHoje = ceoSoma(lin.filter(function(l){ return !l.futuro; }), function(l){ return l.mFat; });
+  var obAno = ceoSoma(lin, function(l){ return l.mOb; }), obReal = ceoSoma(lin, function(l){ return l.r.obras; });
+  var temMet = lin.some(function(l){ return l.mMet > 0; });
+  if(!metaAno && !obAno && !temMet){
+    g.innerHTML = '<div class="card" style="text-align:center;padding:28px 18px"><div style="font-size:15px;font-weight:600;margin-bottom:6px">Nenhuma meta para '+MT_ANO+'</div>'+
+      '<div style="color:var(--text3);font-size:13px;margin-bottom:14px">Defina quanto quer vender no ano e o sistema distribui pelos meses. Depois você ajusta mês a mês.</div>'+
+      '<button class="btn bp" onclick="abrirPlanoMetas()">Planejar '+MT_ANO+'</button></div>';
+    return;
+  }
+  var pct = function(a, b){ return b > 0 ? Math.round(a/b*100)+'%' : '—'; };
+  var k = function(l, v, s, cls){ return '<div class="ceo-k" style="cursor:default"><div class="l">'+l+'</div><div class="v'+(cls?' '+cls:'')+'">'+v+'</div><div class="s">'+s+'</div></div>'; };
+  var h = '<div class="ceo-kpis">'+
+    k('Meta do ano', fmt(metaAno), obAno ? obAno+' obras' : 'faturamento')+
+    k('Vendido até agora', fmt(realAno), pct(realAno, metaAno)+' da meta do ano')+
+    k(MT_ANO <= +hojeMs.slice(0,4) ? 'Meta até este mês' : 'Média por mês', MT_ANO <= +hojeMs.slice(0,4) ? fmt(metaAteHoje) : fmt(metaAno/12), MT_ANO <= +hojeMs.slice(0,4) ? (realAno >= metaAteHoje ? 'no ritmo ✓' : 'faltam '+fmt(metaAteHoje-realAno)) : 'para bater a meta')+
+    k('Obras', obReal+' de '+(obAno||'—'), obAno ? pct(obReal, obAno)+' da meta' : 'sem meta de obras')+
+  '</div>';
+  var rot = lin.map(function(l){ return l.rot; });
+  h += '<div class="ceo-chart rex-c" style="margin-bottom:12px"><div class="rex-ct"><b>Meta × vendido por mês</b><span>'+MT_ANO+'</span></div>'+
+    '<div class="ceo-leg"><span><i style="background:var(--s2)"></i>Meta</span><span><i style="background:var(--s1)"></i>Vendido</span></div>'+
+    rexColunas(rot, [{nome:'Meta', cor:'var(--s2)', valores:lin.map(function(l){ return l.mFat; })},{nome:'Vendido', cor:'var(--s1)', valores:lin.map(function(l){ return l.r.fat; })}],
+      function(v){ return ceoFmtCurto(v).replace('R$ ',''); },
+      lin.map(function(l){ return '<b>'+l.nome+'</b><br>Meta: <b>'+fmt(l.mFat)+'</b><br>Vendido: <b>'+fmt(l.r.fat)+'</b>'+(l.mFat ? ' ('+pct(l.r.fat, l.mFat)+')' : '')+'<br>Obras: '+l.r.obras+(l.mOb ? ' de '+l.mOb : ''); }))+
+    '<div class="ceo-tip"></div></div>';
+  h += '<div class="card"><div class="tw"><table><thead><tr><th>Mês</th><th class="r">Meta</th><th class="r">Vendido</th><th class="r">%</th><th class="r">Obras (meta)</th><th class="r">Obras</th>'+(temMet?'<th class="r">Metros (meta)</th><th class="r">Metros</th>':'')+'<th></th></tr></thead><tbody>'+
+    lin.map(function(l){
+      var p = l.mFat > 0 ? l.r.fat/l.mFat*100 : null;
+      var cor = p === null || l.futuro ? '' : (p >= 100 ? 'color:var(--pos)' : (l.passou ? 'color:var(--red)' : ''));
+      return '<tr'+(l.atual?' style="background:var(--tint-mut)"':'')+'><td class="tb">'+l.nome+(l.atual?' <span style="font-size:10px;color:var(--accent)">este mês</span>':'')+'</td>'+
+        '<td class="r tm">'+(l.mFat?fmt(l.mFat):'—')+'</td><td class="r tm">'+(l.futuro?'—':fmt(l.r.fat))+'</td><td class="r" style="'+cor+';font-weight:600">'+(p===null||l.futuro?'—':Math.round(p)+'%')+'</td>'+
+        '<td class="r">'+(l.mOb||'—')+'</td><td class="r">'+(l.futuro?'—':l.r.obras)+'</td>'+
+        (temMet?'<td class="r">'+(l.mMet?l.mMet.toLocaleString('pt-BR'):'—')+'</td><td class="r">'+(l.futuro?'—':Math.round(l.r.metros).toLocaleString('pt-BR'))+'</td>':'')+
+        '<td class="r"><button class="btn bg2b bsm" onclick="abrirPlanoMetas()" title="Ajustar">✎</button></td></tr>';
+    }).join('')+
+    '<tr class="rex-tot" style="font-weight:700"><td>Total</td><td class="r tm">'+fmt(metaAno)+'</td><td class="r tm">'+fmt(realAno)+'</td><td class="r">'+pct(realAno, metaAno)+'</td><td class="r">'+(obAno||'—')+'</td><td class="r">'+obReal+'</td>'+(temMet?'<td></td><td></td>':'')+'<td></td></tr>'+
+    '</tbody></table></div></div>';
+  g.innerHTML = h;
+  g.querySelectorAll('.rex-c').forEach(rexLigarTips);
+};
+
+// ── planejar o ano ──
+function mtBaseAnterior(ano){
+  var ms = mtMeses(ano-1), v = ms.map(function(m){ return mtReal(m).fat; }), ob = ms.map(function(m){ return mtReal(m).obras; });
+  return {vend:v, obras:ob, total:v.reduce(function(a,b){ return a+b; }, 0), nObras:ob.reduce(function(a,b){ return a+b; }, 0)};
+}
+function mtDistribuir(total, modo, base){
+  var w;
+  if(modo === 'igual' || !(base.total > 0)) w = mtMeses(2000).map(function(){ return 1/12; });
+  else {
+    var v = base.vend, sm = v.map(function(x, i){ return (v[(i+11)%12] + x + v[(i+1)%12]) / 3; }), s = sm.reduce(function(a,b){ return a+b; }, 0);
+    w = sm.map(function(x){ return 0.5*(x/s) + 0.5/12; });
+  }
+  var out = w.map(function(x){ return Math.round(total*x/1000)*1000; });
+  var dif = total - out.reduce(function(a,b){ return a+b; }, 0);
+  var iMax = out.indexOf(Math.max.apply(null, out)); out[iMax] += dif;
+  return out;
+}
+function abrirPlanoMetas(){
+  var ano = MT_ANO, base = mtBaseAnterior(ano), ms = mtMeses(ano);
+  var existe = ms.some(function(m){ return mtMeta(m,'faturamento') > 0; });
+  var ticket = base.nObras ? Math.round(base.total/base.nObras/100)*100 : 13000;
+  MT_PLANO = {ano:ano, base:base, modo:'ritmo', ticket:ticket,
+    fat: existe ? ms.map(function(m){ return mtMeta(m,'faturamento'); }) : mtDistribuir(Math.round(base.total*1.15/10000)*10000 || 600000, 'ritmo', base),
+    ob: ms.map(function(m){ return mtMeta(m,'obras'); })};
+  if(!existe || !MT_PLANO.ob.some(function(x){ return x > 0; })) MT_PLANO.ob = MT_PLANO.fat.map(function(v){ return Math.max(1, Math.round(v/ticket)); });
+  var mo = document.getElementById('mo-plano-metas');
+  if(!mo){
+    mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'mo-plano-metas';
+    mo.innerHTML = '<div class="modal" style="max-width:720px"><div class="mh"><div class="mtt" id="mtp-tit">Planejar metas</div><button class="btn bg2b bsm bic" onclick="closeM(\'mo-plano-metas\')">✕</button></div><div class="mb2" id="mtp-body"></div>'+
+      '<div class="mft"><button class="btn bg2b" onclick="closeM(\'mo-plano-metas\')">Cancelar</button><button class="btn bp" onclick="salvarPlanoMetas()">Salvar metas</button></div></div>';
+    document.body.appendChild(mo);
+  }
+  rPlanoMetas(); openM('mo-plano-metas');
+}
+function rPlanoMetas(){
+  var P = MT_PLANO, ms = mtMeses(P.ano), tot = P.fat.reduce(function(a,b){ return a+(Number(b)||0); }, 0), totOb = P.ob.reduce(function(a,b){ return a+(Number(b)||0); }, 0);
+  document.getElementById('mtp-tit').textContent = 'Planejar metas de '+P.ano;
+  var cres = P.base.total > 0 ? (tot/P.base.total-1)*100 : null;
+  var h = '<div class="fr c2"><div class="fld"><label>Meta de vendas do ano (R$)</label><input type="number" id="mtp-total" value="'+Math.round(tot)+'" step="10000"></div>'+
+    '<div class="fld"><label>Valor médio por obra (R$)</label><input type="number" id="mtp-ticket" value="'+P.ticket+'" step="500"></div></div>'+
+    '<div class="fr"><div class="fld"><label>Como distribuir pelos meses</label><select id="mtp-modo"><option value="ritmo"'+(P.modo==='ritmo'?' selected':'')+'>Seguir o ritmo de '+(P.ano-1)+' (suavizado)</option><option value="igual"'+(P.modo==='igual'?' selected':'')+'>Igual todo mês</option></select></div></div>'+
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 10px"><button class="btn bg2b bsm" onclick="mtpRecalcular()">Distribuir pelos meses</button>'+
+    '<span style="font-size:12px;color:var(--text3)">'+(P.base.total>0 ? (P.ano-1)+': '+fmt(P.base.total)+' em '+P.base.nObras+' obras'+(cres!==null?' · meta = '+(cres>=0?'+':'')+cres.toFixed(0)+'%':'') : '')+'</span></div>'+
+    '<div class="tw"><table><thead><tr><th>Mês</th>'+(P.base.total>0?'<th class="r">'+(P.ano-1)+'</th>':'')+'<th class="r">Meta (R$)</th><th class="r">Obras</th></tr></thead><tbody>'+
+    ms.map(function(m, i){ return '<tr><td class="tb">'+rpMes(m)+'</td>'+(P.base.total>0?'<td class="r tm" style="color:var(--text3)">'+fmt(P.base.vend[i])+'</td>':'')+
+      '<td class="r"><input type="number" step="1000" value="'+(P.fat[i]||0)+'" oninput="mtpSet(\'fat\','+i+',this.value)" style="width:120px;text-align:right"></td>'+
+      '<td class="r"><input type="number" step="1" value="'+(P.ob[i]||0)+'" oninput="mtpSet(\'ob\','+i+',this.value)" style="width:70px;text-align:right"></td></tr>'; }).join('')+
+    '<tr style="font-weight:700"><td>Total</td>'+(P.base.total>0?'<td class="r tm">'+fmt(P.base.total)+'</td>':'')+'<td class="r tm" id="mtp-tot">'+fmt(tot)+'</td><td class="r" id="mtp-totob">'+totOb+'</td></tr></tbody></table></div>'+
+    '<div style="font-size:11.5px;color:var(--text3);margin-top:8px">Os valores de cada mês podem ser mudados à mão. Salvar substitui as metas de faturamento e de obras já definidas para '+P.ano+'.</div>';
+  document.getElementById('mtp-body').innerHTML = h;
+}
+function mtpSet(campo, i, v){
+  MT_PLANO[campo][i] = Number(v)||0;
+  var tot = MT_PLANO.fat.reduce(function(a,b){ return a+b; }, 0), totOb = MT_PLANO.ob.reduce(function(a,b){ return a+b; }, 0);
+  var a = document.getElementById('mtp-tot'), b = document.getElementById('mtp-totob'), t = document.getElementById('mtp-total');
+  if(a) a.textContent = fmt(tot); if(b) b.textContent = totOb; if(t && campo === 'fat') t.value = Math.round(tot);
+}
+function mtpRecalcular(){
+  var P = MT_PLANO, total = Number(document.getElementById('mtp-total').value)||0;
+  P.ticket = Number(document.getElementById('mtp-ticket').value)||P.ticket;
+  P.modo = document.getElementById('mtp-modo').value;
+  P.fat = mtDistribuir(total, P.modo, P.base);
+  P.ob = P.fat.map(function(v){ return P.ticket > 0 ? Math.max(1, Math.round(v/P.ticket)) : 0; });
+  rPlanoMetas();
+}
+function mtGravarPlano(P){
+  var ms = mtMeses(P.ano), ops = [];
+  ms.forEach(function(m, i){
+    [['faturamento', P.fat[i]], ['obras', P.ob[i]]].forEach(function(t){
+      var id = 'meta_'+m+'_'+t[0];
+      (db.metas||[]).filter(function(x){ return x.mes===m && x.tipo===t[0] && x.id!==id; }).forEach(function(x){ ops.push(fsDel('metas', x.id)); });
+      if(Number(t[1]) > 0) ops.push(fsSet('metas', id, {id:id, tipo:t[0], valor:Number(t[1]), mes:m, plano:true}));
+      else if((db.metas||[]).some(function(x){ return x.id===id; })) ops.push(fsDel('metas', id));
+    });
+  });
+  return Promise.all(ops);
+}
+function salvarPlanoMetas(){
+  var P = MT_PLANO;
+  if((db.metas||[]).some(function(x){ return String(x.mes||'').slice(0,4)===String(P.ano) && (x.tipo==='faturamento'||x.tipo==='obras'); }) &&
+     !confirm('Substituir as metas de faturamento e de obras já definidas para '+P.ano+'?')) return;
+  mtGravarPlano(P).then(function(){ closeM('mo-plano-metas'); setTimeout(rMetas, 400); });
+}
+
+// ══════════════════════════════════════════════════════════════
+// BACKUP — lembrete semanal no Início e registro do último backup
+// ══════════════════════════════════════════════════════════════
+(function(){
+  var _exp = exportarBackup;
+  exportarBackup = function(){
+    var r = _exp.apply(this, arguments);
+    try{ fsSet('config', 'backup_info', {id:'backup_info', ultimo:new Date().toISOString(), por:(AUTH.currentUser?AUTH.currentUser.email:'')}); }catch(e){}
+    return r;
+  };
+  if(typeof ceoPendencias === 'function'){
+    var _cp = ceoPendencias;
+    ceoPendencias = function(hoje){
+      var it = _cp.apply(this, arguments) || [];
+      try{
+        var b = (db.config||[]).find(function(c){ return c.id==='backup_info'; });
+        var dias = b && b.ultimo ? Math.floor((new Date(hoje+'T12:00:00') - new Date(b.ultimo))/86400000) : null;
+        if(dias === null || dias >= 7) it.push({cor:'', t:'Baixar o backup dos dados', d: dias === null ? 'nenhum backup registrado ainda' : 'último há '+dias+' dias', v:'', go:'exportarBackup()'});
+      }catch(e){}
+      return it;
+    };
+  }
+})();
+
+// ══════════════════════════════════════════════════════════════
+// CONTAGEM DO ESTOQUE — folha para contar na fábrica e ajuste do sistema
+// Salvar guarda antes uma cópia das quantidades (config/contagem_...)
+// ══════════════════════════════════════════════════════════════
+var CTG = {};
+try{ CTG = JSON.parse(localStorage.getItem('alb_contagem_rascunho')) || {}; }catch(e){ CTG = {}; }
+function ctgItens(){
+  return db.insumos.filter(function(i){ return i.controlaEstoque; })
+    .sort(function(a,b){ return String(a.categoria||'').localeCompare(String(b.categoria||'')) || String(a.nome||'').localeCompare(String(b.nome||'')); });
+}
+function ctgNum(v){ return (Math.round((Number(v)||0)*100)/100).toLocaleString('pt-BR'); }
+function abrirContagem(){
+  var mo = document.getElementById('mo-contagem');
+  if(!mo){
+    mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'mo-contagem';
+    mo.innerHTML = '<div class="modal" style="max-width:760px"><div class="mh"><div class="mtt">📋 Contagem do estoque</div><button class="btn bg2b bsm bic" onclick="closeM(\'mo-contagem\')">✕</button></div><div class="mb2" id="ctg-body"></div>'+
+      '<div class="mft"><button class="btn bg2b" onclick="ctgImprimir()">🖨 Folha para contar</button><span style="flex:1"></span><button class="btn bg2b" onclick="closeM(\'mo-contagem\')">Fechar</button><button class="btn bp" onclick="ctgSalvar()">Salvar contagem</button></div></div>';
+    document.body.appendChild(mo);
+  }
+  rContagem(); openM('mo-contagem');
+}
+function rContagem(){
+  var its = ctgItens(), cat = null, ultima = (db.config||[]).filter(function(c){ return /^contagem_/.test(c.id); }).sort(function(a,b){ return String(b.id).localeCompare(String(a.id)); })[0];
+  var h = '<div style="font-size:12.5px;color:var(--text2);margin-bottom:10px">1. Imprima a <b>folha para contar</b> (ou leve o celular). 2. Conte o que tem de fato na fábrica. 3. Digite aqui a quantidade contada só dos itens que você conferiu. 4. <b>Salvar</b> ajusta o estoque do sistema.'+
+    (ultima ? '<br><span style="color:var(--text3)">Última contagem: '+fd(String(ultima.data||'').slice(0,10))+' · '+((ultima.itens||[]).length)+' item(ns) ajustado(s)</span>' : '')+'</div>';
+  h += '<div class="tw"><table><thead><tr><th>Item</th><th class="r">No sistema</th><th class="r">Contado</th><th class="r">Diferença</th></tr></thead><tbody>';
+  its.forEach(function(i){
+    if((i.categoria||'Sem categoria') !== cat){ cat = i.categoria||'Sem categoria'; h += '<tr><td colspan="4" style="font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:700;padding-top:12px">'+esc(cat)+'</td></tr>'; }
+    var sis = Number(i.qtdEstoque)||0, c = CTG[i.id], dif = (c === undefined || c === '') ? null : Number(c) - sis;
+    h += '<tr><td class="tb">'+esc(i.nome)+'<div style="font-size:10.5px;color:var(--text3);font-weight:400">'+esc(i.und||'')+'</div></td><td class="r tm">'+ctgNum(sis)+'</td>'+
+      '<td class="r"><input type="number" step="any" inputmode="decimal" value="'+(c===undefined?'':c)+'" oninput="ctgSet(\''+i.id+'\',this.value)" style="width:96px;text-align:right" placeholder="—"></td>'+
+      '<td class="r" id="ctg-d-'+i.id+'" style="font-weight:600;'+(dif===null||Math.abs(dif)<1e-9?'':(dif<0?'color:var(--red)':'color:var(--pos)'))+'">'+(dif===null?'':(dif>0?'+':'')+ctgNum(dif))+'</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  document.getElementById('ctg-body').innerHTML = its.length ? h : '<div class="empty"><div class="et">Nenhum item com controle de estoque.</div></div>';
+}
+function ctgSet(id, v){
+  if(v === '') delete CTG[id]; else CTG[id] = v;
+  try{ localStorage.setItem('alb_contagem_rascunho', JSON.stringify(CTG)); }catch(e){}
+  var i = db.insumos.find(function(x){ return x.id===id; }), el = document.getElementById('ctg-d-'+id); if(!i || !el) return;
+  if(v === ''){ el.textContent = ''; el.style.color = ''; return; }
+  var dif = Number(v) - (Number(i.qtdEstoque)||0);
+  el.textContent = Math.abs(dif) < 1e-9 ? '0' : (dif>0?'+':'')+ctgNum(dif);
+  el.style.color = Math.abs(dif) < 1e-9 ? '' : (dif<0 ? 'var(--red)' : 'var(--pos)');
+}
+function ctgSalvar(){
+  var mud = ctgItens().filter(function(i){ return CTG[i.id] !== undefined && CTG[i.id] !== '' && Math.abs(Number(CTG[i.id]) - (Number(i.qtdEstoque)||0)) > 1e-9; });
+  var conf = ctgItens().filter(function(i){ return CTG[i.id] !== undefined && CTG[i.id] !== ''; });
+  if(!conf.length){ alert('Digite a quantidade contada de pelo menos um item.'); return; }
+  var txt = mud.length ? mud.slice(0,12).map(function(i){ return '• '+i.nome+': '+ctgNum(i.qtdEstoque)+' → '+ctgNum(CTG[i.id])+' '+(i.und||''); }).join('\n')+(mud.length>12?'\n…':'') : 'Nenhuma diferença: o estoque do sistema já bate com a contagem.';
+  if(!confirm('Ajustar o estoque de '+mud.length+' item(ns)?\n\n'+txt+'\n\nUma cópia das quantidades de antes fica guardada.')) return;
+  var agora = new Date(), id = 'contagem_'+tod()+'_'+String(agora.getHours()).padStart(2,'0')+String(agora.getMinutes()).padStart(2,'0');
+  var reg = {id:id, data:agora.toISOString(), por:(AUTH.currentUser?AUTH.currentUser.email:''), conferidos:conf.length,
+    itens:mud.map(function(i){ return {id:i.id, nome:i.nome, und:i.und||'', antes:Number(i.qtdEstoque)||0, contado:Number(CTG[i.id])}; })};
+  fsSet('config', id, reg).then(function(){
+    return Promise.all(conf.map(function(i){
+      return FS.collection('insumos').doc(i.id).update({qtdEstoque:Number(CTG[i.id]), ultimaContagem:tod()});
+    }));
+  }).then(function(){
+    CTG = {}; try{ localStorage.removeItem('alb_contagem_rascunho'); }catch(e){}
+    closeM('mo-contagem'); setTimeout(function(){ if(typeof rEstoque==='function') rEstoque(); }, 400);
+    alert('Contagem salva: '+mud.length+' item(ns) ajustado(s) de '+conf.length+' conferido(s).');
+  }).catch(function(e){ alert('Não consegui salvar: '+e.message); });
+}
+function ctgImprimir(){
+  var root = document.getElementById('orc-print-root'); if(!root) return;
+  var its = ctgItens(), cat = null, rows = '';
+  its.forEach(function(i){
+    if((i.categoria||'Sem categoria') !== cat){ cat = i.categoria||'Sem categoria'; rows += '<tr class="c"><td colspan="5">'+esc(cat)+'</td></tr>'; }
+    rows += '<tr><td>'+esc(i.nome)+'</td><td>'+esc(i.und||'')+'</td><td class="r">'+ctgNum(i.qtdEstoque)+'</td><td class="w"></td><td class="w"></td></tr>';
+  });
+  root.innerHTML = '<div class="ctg-p"><div class="ctg-h"><b>ALAMBRATEC</b> · Contagem do estoque</div><div class="ctg-s">Data: ____/____/______ &nbsp;&nbsp; Contado por: ______________________ &nbsp;&nbsp; (sistema em '+fd(tod())+')</div>'+
+    '<table><thead><tr><th>Item</th><th>Und</th><th class="r">No sistema</th><th>Contado</th><th>Obs.</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  var tema = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme','light');
+  var volta = function(){ root.innerHTML = ''; if(tema) document.documentElement.setAttribute('data-theme', tema); else document.documentElement.removeAttribute('data-theme'); window.removeEventListener('afterprint', volta); };
+  window.addEventListener('afterprint', volta);
+  setTimeout(function(){ window.print(); }, 250);
+}
+// botão na tela de Estoque
+(function(){
+  var _r = rEstoque;
+  rEstoque = function(){
+    var r = _r.apply(this, arguments);
+    var b = document.querySelector('#page-estoque .sh > div');
+    if(b && !document.getElementById('btn-contagem')){
+      var bt = document.createElement('button'); bt.className = 'btn bg2b'; bt.id = 'btn-contagem'; bt.textContent = '📋 Contagem'; bt.onclick = abrirContagem;
+      b.insertBefore(bt, b.children[2] || null);
+    }
+    return r;
+  };
+})();
 
 </script>
 </body>
