@@ -16187,6 +16187,11 @@ function rexPasso(n){
   else REX.ano += n;
   rRelExec();
 }
+function rexVarPP(atual, base){
+  if(base===null || base===undefined || atual===null) return '<span class="rex-v0">—</span>';
+  var d = atual - base;
+  return '<span class="'+(Math.abs(d) < 0.5 ? 'rex-v0' : (d >= 0 ? 'rex-vb' : 'rex-vr'))+'">'+(d>=0?'▲ +':'▼ ')+Math.abs(d).toFixed(1).replace('.',',')+' p.p.</span>';
+}
 function rexVar(atual, base, inverso){
   if(base===null || base===undefined || !(Math.abs(base) > 0) || atual===null) return '<span class="rex-v0">—</span>';
   var p = (atual-base)/Math.abs(base)*100, bom = inverso ? p <= 0 : p >= 0;
@@ -16204,18 +16209,19 @@ function rRelExec(){
   '</div>';
   // números
   var k = function(rot, val, cls, atual, base1, base2, inverso){
+    var vf = inverso==='pp' ? rexVarPP : rexVar;
     return '<div class="ceo-k" style="cursor:default"><div class="l">'+rot+'</div><div class="v'+(cls?' '+cls:'')+'">'+val+'</div>'+
-      '<div class="s">'+rexVar(atual, base1, inverso)+' vs '+d.anterior.toLowerCase().replace(/ de \d{4}$/,'')+' · '+rexVar(atual, base2, inverso)+' vs ano passado</div></div>';
+      '<div class="s">'+vf(atual, base1, inverso)+' vs '+d.anterior.toLowerCase().replace(/ de \d{4}$/,'')+' · '+vf(atual, base2, inverso)+' vs ano passado</div></div>';
   };
   h += '<div class="ceo-kpis">'+
     k('Receita (recebido)', fmt(n.receita), '', n.receita, a.receita, aa.receita)+
     k('Despesas (pago)', fmt(n.despesa), '', n.despesa, a.despesa, aa.despesa, true)+
     k('Resultado de caixa', fmt(n.resultado), n.resultado<0?'neg':'', n.resultado, a.resultado, aa.resultado)+
     k('Faturamento de obras', fmt(n.faturamento), '', n.faturamento, a.faturamento, aa.faturamento)+
-    k('Margem das obras', n.margem===null?'—':n.margem.toFixed(1).replace('.',',')+'%', n.margem!==null&&n.margem<0?'neg':'', n.margem, a.margem, aa.margem)+
+    k('Margem das obras', n.margem===null?'—':n.margem.toFixed(1).replace('.',',')+'%', n.margem!==null&&n.margem<0?'neg':'', n.margem, a.margem, aa.margem, 'pp')+
     k('Metros instalados', (n.metros||0).toLocaleString('pt-BR')+' m', '', n.metros, a.metros, aa.metros)+
     k('Obras iniciadas', String(n.obrasIniciadas), '', n.obrasIniciadas, a.obrasIniciadas, aa.obrasIniciadas)+
-    k('Conversão de orçamentos', n.conversao===null?'—':Math.round(n.conversao)+'%', '', n.conversao, a.conversao, aa.conversao)+
+    k('Conversão de orçamentos', n.conversao===null?'—':Math.round(n.conversao)+'%', '', n.conversao, a.conversao, aa.conversao, 'pp')+
   '</div>';
   // leitura
   var lt = rexLeitura(ch), ped = rexPedidos()[ch];
