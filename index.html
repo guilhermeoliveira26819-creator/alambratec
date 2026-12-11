@@ -804,6 +804,100 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
 .igt-tar{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}.igt-tar.atras{border-color:var(--red)}
 .igt-det{margin-top:6px;font-size:12.5px}.igt-det summary{cursor:pointer;color:var(--accent)}.igt-txt{font-size:12.5px}
 .igt-card{margin-bottom:14px}
+
+/* ══════════════════════════════════════════════════════════════
+   VISUAL LIMPO (dez/2026) — neutro, uma cor de destaque (azul-marinho da marca),
+   cor só para significado (atraso, negativo, ok), uma família de fonte.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --accent:#8794F2;--accenth:#A3ADF5;--accent-bg:#2E3A94;--on-accent:#ffffff;
+  --blue:#8794F2;--purple:#8794F2;--teal:#8794F2;
+  --tint-info:rgba(135,148,242,.12);
+  --s1:#8794F2;--s2:#C98A48;
+  --r:10px;
+}
+:root[data-theme="light"]{
+  --accent:#232B78;--accenth:#1A2160;--accent-bg:#232B78;--on-accent:#ffffff;
+  --blue:#232B78;--purple:#232B78;--teal:#232B78;
+  --tint-info:rgba(35,43,120,.08);
+  --s1:#3D4DB5;--s2:#C47A35;
+}
+/* tipografia: uma família, números alinhados, títulos em caixa normal */
+body{font-feature-settings:"tnum" 1}
+.topbar-t,.stt,.mtt,.oc-cli,.ctot,.otv,.osum-r b,.obra-grp-t,.ig-dia,.ia-dep-t,.mkt-vivo-k .v,.ads-c .v,.cli-letra td,.ci,
+[style*="Bebas"]{font-family:'DM Sans',sans-serif!important;letter-spacing:-.2px!important;font-variant-numeric:tabular-nums}
+.topbar-t{font-size:16px;font-weight:600}
+.stt{font-size:20px;font-weight:600}
+.mtt{font-size:16px;font-weight:600}
+.oc-cli{font-size:14px;font-weight:600}
+.ctot,.otv,.osum-r b{font-weight:600}
+.obra-grp-t,.ig-dia,.ia-dep-t{font-size:14px;font-weight:600;color:var(--text)}
+[style*="Bebas"]{font-weight:600}
+.ci{font-weight:600;font-size:10.5px}
+.card-t,.kpi-l,.ia-dash-h .t{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text3)}
+th{font-size:11px;letter-spacing:.2px;text-transform:none;font-weight:600}
+label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
+.sb-sec{letter-spacing:1px;font-weight:600;font-size:10px}
+/* cartões e números sem barras coloridas */
+.kpi::after{display:none}
+.kpi{padding:14px 16px}
+.kpi-v{font-family:'DM Sans',sans-serif;font-weight:600;font-size:22px;letter-spacing:-.4px;color:var(--text)}
+.kpi-v.ng,.kpi-v.nb,.kpi-v.no,.kpi-v.nr{color:var(--text)}
+.kpi-v.neg,.neg{color:var(--red)!important}
+.no,.nb{color:var(--text)}
+/* avisos: fundo neutro, só um filete de cor à esquerda */
+.card[style*="background:var(--tint-"]{background:var(--card)!important;border-color:var(--border)!important;border-left-width:3px!important}
+.card[style*="border-color:var(--orange)"]{border-left-color:var(--orange)!important}
+.card[style*="border-color:var(--red)"]{border-left-color:var(--red)!important}
+.card[style*="border-color:var(--blue)"],.card[style*="border-color:var(--accent)"]{border-left-color:var(--accent)!important}
+.card[style*="border-color:var(--accent)"]{border-color:var(--border)!important;border-left-width:1px!important}
+/* topo, menu e etiquetas mais discretos */
+.topbar-d{background:transparent;color:var(--text2);font-weight:500}
+.ni.on{background:var(--bg3)}
+.ni-badge{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.ia-dash{border-left-width:1px}
+/* os avisos antigos do Início foram reunidos em "Para resolver hoje" */
+#dash-est-alert,#dash-ponto-card,#dash-orc-card,#dash-cobranca,#dash-old-kpis{display:none!important}
+
+/* ── Início ── */
+.ceo-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ceo-k{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;cursor:pointer;min-width:0}
+.ceo-k:hover{border-color:var(--border2)}
+.ceo-k .l{font-size:12px;color:var(--text3);font-weight:500}
+.ceo-k .v{font-size:24px;font-weight:600;letter-spacing:-.5px;color:var(--text);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ceo-k .s{font-size:11.5px;color:var(--text3);margin-top:4px;line-height:1.35}
+.ceo-bar{height:4px;border-radius:2px;background:var(--bg3);margin-top:10px;overflow:hidden}
+.ceo-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.ceo-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.ceo-sec .t{font-size:13px;font-weight:600;color:var(--text)}
+.ceo-sec .n{font-size:12px;color:var(--text3)}
+.ceo-lista{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.ceo-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;min-width:0}
+.ceo-item:last-child{border-bottom:none}
+.ceo-item:hover{background:var(--bg3)}
+.ceo-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)}
+.ceo-dot.r{background:var(--red)}.ceo-dot.a{background:var(--orange)}.ceo-dot.i{background:var(--accent)}
+.ceo-item .tx{flex:1;min-width:0}
+.ceo-item .t1{font-size:13px;color:var(--text);font-weight:500}
+.ceo-item .t2{font-size:11.5px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ceo-item .vl{font-size:13px;color:var(--text2);font-weight:600;white-space:nowrap}
+.ceo-item .ch{color:var(--text3);font-size:16px}
+.ceo-ok{padding:14px;font-size:13px;color:var(--text3)}
+.ceo-g{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-bottom:14px}
+.ceo-g > div{min-width:0}
+.ceo-chart{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;position:relative}
+.ceo-leg{display:flex;gap:14px;font-size:11.5px;color:var(--text2);margin-bottom:6px;flex-wrap:wrap}
+.ceo-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ceo-chart svg{display:block;width:100%;height:auto}
+.ceo-tip{position:absolute;pointer-events:none;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;font-size:11.5px;color:var(--text2);box-shadow:var(--shadow-lg);display:none;z-index:5;white-space:nowrap}
+.ceo-tip b{color:var(--text)}
+.ceo-g .ia-dash{margin-bottom:0;height:100%;box-sizing:border-box}
+@media(max-width:800px){
+  .ceo-kpis{grid-template-columns:1fr 1fr}
+  .ceo-g{grid-template-columns:1fr}
+  .ceo-k .v{font-size:20px}
+}
+
 </style>
 </head>
 <body>
@@ -900,6 +994,7 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
   <div class="content">
 
     <div class="page on" id="page-dash">
+      <div id="dash-ceo"></div>
       <div id="dash-ia-card"></div>
       <!-- ALERTA DE ESTOQUE BAIXO -->
       <div id="dash-est-alert" style="display:none;background:var(--tint-bad);border:1px solid var(--red);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer" onclick="nav('estoque')">
@@ -912,6 +1007,7 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
           <div style="color:var(--red);font-size:18px">›</div>
         </div>
       </div>
+      <div id="dash-old-kpis">
       <div class="g4">
         <div class="kpi ng2"><div class="kpi-l">Saldo em Caixa (real)</div><div class="kpi-v ng" id="kv-saldo">R$ 0</div><div class="kpi-s" id="ks-saldo">recebido − pago no mês</div></div>
         <div class="kpi b"><div class="kpi-l">Projeção Fim do Mês</div><div class="kpi-v nb" id="kv-proj">R$ 0</div><div class="kpi-s" id="ks-proj">saldo + a receber − a pagar</div></div>
@@ -923,6 +1019,7 @@ hr{border:none;border-top:1px solid var(--border);margin:12px 0}
         <div class="kpi o"><div class="kpi-l">A Receber</div><div class="kpi-v no" id="kv2">R$ 0</div><div class="kpi-s" id="ks2">0 parcelas</div></div>
         <div class="kpi r"><div class="kpi-l">A Pagar</div><div class="kpi-v nr" id="kv3">R$ 0</div><div class="kpi-s" id="ks3">0 contas</div></div>
         <div class="kpi b"><div class="kpi-l">Obras Ativas</div><div class="kpi-v nb" id="kv4">0</div><div class="kpi-s" id="ks4">0 concluídas</div></div>
+      </div>
       </div>
       <!-- LEMBRETE PONTO DIÁRIO -->
       <div id="dash-ponto-card" style="display:none"></div>
@@ -15632,6 +15729,210 @@ function salvarProdRapida(){
   closeM('mo-prodrap');
   alert('✅ Produção rápida registrada: '+it.postesFeitos+' × '+(saida?saida.nome:'peça')+' em '+fd(data)+'.\nMateriais baixados do estoque.');
 }
+
+
+// ══════════════════════════════════════════════════════════════
+// INÍCIO (painel do dono) — dez/2026
+// 4 números · Para resolver hoje · Entradas x saídas (6 meses) · briefing dos agentes
+// ══════════════════════════════════════════════════════════════
+var MESES_CURTOS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var MESES_LONGOS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function ceoSoma(arr, f){ return arr.reduce(function(s,x){ return s + (Number(f ? f(x) : x.valor) || 0); }, 0); }
+function ceoMesStr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function ceoAddDias(ds, n){ var d = new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function ceoFmtCurto(v){
+  var a = Math.abs(v), s = v < 0 ? '-' : '';
+  if(a >= 1000000) return s+'R$ '+(a/1000000).toFixed(1).replace('.',',')+' mi';
+  if(a >= 10000) return s+'R$ '+Math.round(a/1000)+' mil';
+  if(a >= 1000) return s+'R$ '+(a/1000).toFixed(1).replace('.',',')+' mil';
+  return s+'R$ '+Math.round(a);
+}
+function ceoEntradasMes(ms){ return db.rec.filter(function(r){ return r.status==='recebido' && (r.dataRec||r.data||'').slice(0,7)===ms; }); }
+function ceoSaidasMes(ms){ return db.pag.filter(function(p){ return p.status==='pago' && (p.dataPag||p.venc||'').slice(0,7)===ms; }); }
+
+function rDashCEO(){
+  var host = document.getElementById('dash-ceo'); if(!host) return;
+  var now = new Date(), ms = ceoMesStr(now), hoje = tod(), em30 = ceoAddDias(hoje, 30);
+  var mesNome = MESES_LONGOS[now.getMonth()];
+
+  // 1) Caixa do mês
+  var ent = ceoSoma(ceoEntradasMes(ms)), sai = ceoSoma(ceoSaidasMes(ms)), res = ent - sai;
+  // 2) Próximos 30 dias (inclui o que já está atrasado)
+  var recP = db.rec.filter(function(r){ return r.status!=='recebido' && (r.data||'') && r.data <= em30; });
+  var pagP = db.pag.filter(function(p){ return p.status!=='pago' && (p.venc||'') && p.venc <= em30; });
+  var e30 = ceoSoma(recP), s30 = ceoSoma(pagP), r30 = e30 - s30;
+  // 3) Faturamento x meta
+  var om = obrasDoMes(now);
+  var fat = ceoSoma(om);
+  var meta = (db.metas||[]).find(function(m){ return m.mes===ms && m.tipo==='faturamento'; });
+  var metaV = meta ? Number(meta.valor)||0 : 0;
+  var pctMeta = metaV > 0 ? fat/metaV*100 : null;
+  // 4) Margem das obras do mês
+  var custo = ceoSoma(om, function(o){ return (Number(o.custoItens)||0)+(Number(o.custoMO)||0); });
+  var margem = fat > 0 ? (fat-custo)/fat*100 : null;
+
+  var k = function(rot, val, sub, cls, onclick, extra){
+    return '<div class="ceo-k" onclick="'+onclick+'"><div class="l">'+rot+'</div><div class="v'+(cls?' '+cls:'')+'">'+val+'</div><div class="s">'+sub+'</div>'+(extra||'')+'</div>';
+  };
+  var h = '<div class="ceo-kpis">'+
+    k('Caixa de '+mesNome, fmt(res), 'Entrou '+ceoFmtCurto(ent)+' · saiu '+ceoFmtCurto(sai), res<0?'neg':'', "nav('recebidos')")+
+    k('Próximos 30 dias', fmt(r30), 'A receber '+ceoFmtCurto(e30)+' · a pagar '+ceoFmtCurto(s30), r30<0?'neg':'', "nav('receber')")+
+    k('Faturamento de '+mesNome, fmt(fat),
+      pctMeta===null ? om.length+' obra(s) · sem meta definida' : Math.round(pctMeta)+'% da meta de '+ceoFmtCurto(metaV),
+      '', "nav('obras')",
+      pctMeta===null ? '' : '<div class="ceo-bar"><i style="width:'+Math.min(100,Math.max(0,pctMeta)).toFixed(0)+'%"></i></div>')+
+    k('Margem das obras', margem===null ? '—' : margem.toFixed(1).replace('.',',')+'%',
+      margem===null ? 'Nenhuma obra iniciada no mês' : 'Lucro de '+ceoFmtCurto(fat-custo)+' em '+om.length+' obra(s)',
+      margem!==null && margem < 0 ? 'neg' : '', "nav('obras')")+
+  '</div>';
+
+  // Para resolver hoje
+  var itens = ceoPendencias(hoje);
+  h += '<div class="ceo-sec"><span class="t">Para resolver hoje</span><span class="n">'+(itens.length ? itens.length+' item(ns)' : '')+'</span></div>';
+  h += '<div class="ceo-lista">'+(itens.length ? itens.map(function(it){
+    return '<div class="ceo-item" onclick="'+it.go+'"><span class="ceo-dot '+(it.cor||'')+'"></span>'+
+      '<div class="tx"><div class="t1">'+esc(it.t)+'</div>'+(it.d?'<div class="t2">'+esc(it.d)+'</div>':'')+'</div>'+
+      (it.v!==undefined && it.v!=='' ? '<span class="vl">'+it.v+'</span>' : '')+'<span class="ch">›</span></div>';
+  }).join('') : '<div class="ceo-ok">✓ Tudo em dia. Nada pendente para hoje.</div>')+'</div>';
+
+  // Gráfico + briefing
+  h += '<div class="ceo-g"><div><div class="ceo-sec"><span class="t">Entradas e saídas</span><span class="n">últimos 6 meses</span></div>'+
+       '<div class="ceo-chart" id="ceo-chart"></div></div>'+
+       '<div><div class="ceo-sec"><span class="t">Agentes</span><span class="n"></span></div><div id="ceo-ia"></div></div></div>';
+  var ia0 = document.getElementById('dash-ia-card');
+  if(ia0 && ia0.parentNode) ia0.parentNode.removeChild(ia0);   // preserva o cartão dos agentes ao redesenhar
+  host.innerHTML = h;
+  if(ia0) document.getElementById('ceo-ia').appendChild(ia0);
+  ceoGrafico();
+  // o cartão dos agentes passa a morar ao lado do gráfico
+  var ia = document.getElementById('dash-ia-card');
+  if(ia && !ia.innerHTML.trim()) ia.innerHTML = '<div class="ia-dash"><div class="ia-txt" style="color:var(--text3)">Sem briefing novo dos agentes.</div></div>';
+}
+
+function ceoPendencias(hoje){
+  var it = [];
+  var dow = new Date(hoje+'T12:00:00').getDay();
+  // Ponto
+  if(dow !== 0){
+    var ativos = db.colabs.filter(function(c){ return c.situacao==='ativo'; });
+    var marc = db.ponto.filter(function(p){ return p.data===hoje; }).map(function(p){ return p.colabId; });
+    var faltam = ativos.filter(function(c){ return marc.indexOf(c.id) < 0; });
+    if(faltam.length) it.push({cor:'a', t:'Bater o ponto de hoje', d:faltam.map(function(c){return c.nome;}).join(', '), v:faltam.length+' pessoa(s)', go:"nav('ponto')"});
+  }
+  // Follow-up de orçamentos
+  var fu = (db.orcamentos||[]).filter(function(o){ return (o.status==='rascunho'||o.status==='enviado') && o.fu && o.fu.prox && o.fu.prox <= hoje; });
+  if(fu.length){
+    var atras = fu.filter(function(o){ return o.fu.prox < hoje; }).length;
+    it.push({cor: atras?'r':'a', t:'Falar com '+fu.length+' cliente(s) sobre orçamento', d:fu.map(function(o){return o.cliente||o.numero;}).join(', ')+(atras?' · '+atras+' atrasado(s)':''), v:'', go:"nav('orcamentos')"});
+  }
+  // Contas a pagar
+  var pagV = db.pag.filter(function(p){ return p.status!=='pago' && p.venc && p.venc < hoje; });
+  var pagH = db.pag.filter(function(p){ return p.status!=='pago' && p.venc === hoje; });
+  if(pagV.length) it.push({cor:'r', t:pagV.length+' conta(s) a pagar vencida(s)', d:pagV.slice(0,3).map(function(p){return p.desc;}).join(' · '), v:fmt(ceoSoma(pagV)), go:"nav('pagar')"});
+  if(pagH.length) it.push({cor:'a', t:pagH.length+' conta(s) vencem hoje', d:pagH.slice(0,3).map(function(p){return p.desc;}).join(' · '), v:fmt(ceoSoma(pagH)), go:"nav('pagar')"});
+  // A receber atrasado
+  var recV = db.rec.filter(function(r){ return r.status!=='recebido' && r.data && r.data < hoje; });
+  if(recV.length) it.push({cor:'r', t:recV.length+' recebimento(s) atrasado(s)', d:recV.slice(0,3).map(function(r){ return (typeof recCliente==='function'?recCliente(r):r.cliente); }).join(' · '), v:fmt(ceoSoma(recV)), go:"nav('receber')"});
+  var recH = db.rec.filter(function(r){ return r.status!=='recebido' && r.data === hoje; });
+  if(recH.length) it.push({cor:'i', t:recH.length+' recebimento(s) previsto(s) para hoje', d:recH.slice(0,3).map(function(r){ return (typeof recCliente==='function'?recCliente(r):r.cliente); }).join(' · '), v:fmt(ceoSoma(recH)), go:"nav('receber')"});
+  // Obras entregues com saldo
+  if(typeof obraResumoPag === 'function'){
+    var ob = db.obras.filter(function(o){ return o.status==='concluida' && obraResumoPag(o).saldo > 0.5; });
+    if(ob.length) it.push({cor:'a', t:ob.length+' obra(s) entregue(s) com saldo em aberto', d:ob.slice(0,3).map(function(o){return o.cliente||o.local;}).join(' · '), v:fmt(ob.reduce(function(s,o){ return s+obraResumoPag(o).saldo; },0)), go:"nav('obras')"});
+  }
+  // Orçamentos vencidos sem resposta (sem follow-up marcado)
+  if(typeof orcVencido === 'function'){
+    var ov = (db.orcamentos||[]).filter(function(o){ return o.status==='enviado' && orcVencido(o) && !(o.fu && o.fu.prox); });
+    if(ov.length) it.push({cor:'', t:ov.length+' orçamento(s) com validade vencida', d:ov.slice(0,3).map(function(o){return o.cliente;}).join(' · '), v:'', go:"nav('orcamentos')"});
+  }
+  // Estoque baixo
+  if(typeof getEstoqueBaixo === 'function'){
+    var eb = getEstoqueBaixo();
+    if(eb.length) it.push({cor:'', t:eb.length+' item(ns) com estoque baixo', d:eb.slice(0,4).map(function(i){return i.nome;}).join(' · '), v:'', go:"nav('estoque')"});
+  }
+  // Perguntas dos agentes
+  if(typeof iaPendentes === 'function'){
+    var pq = iaPendentes();
+    if(pq.length) it.push({cor:'i', t:pq.length+' pergunta(s) dos agentes esperando você', d:'', v:'', go:"iaAba='perguntas';nav('agentes')"});
+  }
+  var ordem = {r:0, a:1, i:2, '':3};
+  it.sort(function(a,b){ return ordem[a.cor||''] - ordem[b.cor||'']; });
+  return it;
+}
+
+function ceoGrafico(){
+  var el = document.getElementById('ceo-chart'); if(!el) return;
+  var now = new Date(), dados = [];
+  for(var i = 5; i >= 0; i--){
+    var d = new Date(now.getFullYear(), now.getMonth()-i, 1), ms = ceoMesStr(d);
+    var e = ceoSoma(ceoEntradasMes(ms)), s = ceoSoma(ceoSaidasMes(ms));
+    dados.push({ms:ms, rot:MESES_CURTOS[d.getMonth()], ano:d.getFullYear(), e:e, s:s});
+  }
+  var max = Math.max.apply(null, dados.map(function(x){ return Math.max(x.e, x.s); })) || 1;
+  // escala "redonda"
+  var pot = Math.pow(10, Math.floor(Math.log10(max))), passo = pot;
+  [1,2,2.5,5,10].some(function(m){ if(max/(m*pot) <= 4){ passo = m*pot; return true; } return false; });
+  var topo = Math.ceil(max/passo)*passo;
+  var W = 600, H = 220, L = 52, R = 8, T = 10, B = 26, pw = W-L-R, ph = H-T-B;
+  var gw = pw/dados.length, bw = Math.min(28, (gw-18)/2);
+  var y = function(v){ return T + ph - (v/topo)*ph; };
+  var barra = function(x, v, cor){
+    var top = y(v), base = T+ph, hh = base-top; if(hh <= 0) return '';
+    var r = Math.min(4, hh, bw/2);
+    return '<path d="M'+x+','+base+' V'+(top+r)+' Q'+x+','+top+' '+(x+r)+','+top+' H'+(x+bw-r)+' Q'+(x+bw)+','+top+' '+(x+bw)+','+(top+r)+' V'+base+' Z" fill="'+cor+'"/>';
+  };
+  var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Entradas e saídas dos últimos 6 meses">';
+  for(var g = 0; g <= topo + 0.001; g += passo){
+    var yy = y(g);
+    svg += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--border)" stroke-width="1"/>'+
+           '<text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="var(--text3)">'+ceoFmtCurto(g).replace('R$ ','')+'</text>';
+  }
+  dados.forEach(function(dd, k){
+    var x0 = L + k*gw + (gw - (bw*2+2))/2;
+    svg += barra(x0, dd.e, 'var(--s1)') + barra(x0+bw+2, dd.s, 'var(--s2)');
+    svg += '<text x="'+(L+k*gw+gw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11.5" fill="var(--text2)">'+dd.rot+'</text>';
+    svg += '<rect x="'+(L+k*gw)+'" y="'+T+'" width="'+gw+'" height="'+ph+'" fill="transparent" data-k="'+k+'"/>';
+  });
+  svg += '</svg>';
+  el.innerHTML = '<div class="ceo-leg"><span><i style="background:var(--s1)"></i>Entradas (recebido)</span><span><i style="background:var(--s2)"></i>Saídas (pago)</span></div>'+
+    svg + '<div class="ceo-tip" id="ceo-tip"></div>';
+  var tip = document.getElementById('ceo-tip');
+  el.querySelectorAll('rect[data-k]').forEach(function(rc){
+    var mostrar = function(ev){
+      var dd = dados[Number(rc.getAttribute('data-k'))], res = dd.e - dd.s;
+      tip.innerHTML = '<b>'+dd.rot+'/'+dd.ano+'</b><br>Entradas: <b>'+fmt(dd.e)+'</b><br>Saídas: <b>'+fmt(dd.s)+'</b><br>Resultado: <b class="'+(res<0?'neg':'')+'">'+fmt(res)+'</b>';
+      tip.style.display = 'block';
+      var box = el.getBoundingClientRect(), r2 = rc.getBoundingClientRect();
+      var left = r2.left - box.left + r2.width/2 - tip.offsetWidth/2;
+      tip.style.left = Math.max(4, Math.min(box.width - tip.offsetWidth - 4, left))+'px';
+      tip.style.top = '34px';
+    };
+    rc.addEventListener('mouseenter', mostrar); rc.addEventListener('click', mostrar);
+    rc.addEventListener('mouseleave', function(){ tip.style.display='none'; });
+  });
+}
+(function(){
+  var _r = rDash;
+  rDash = function(){ var r = _r.apply(this, arguments); try{ rDashCEO(); }catch(e){ console.error(e); } return r; };
+})();
+
+
+// Números negativos em vermelho (o resto fica neutro no visual limpo)
+(function(){
+  var t = null;
+  function marca(){
+    t = null;
+    document.querySelectorAll('.kpi-v, .ceo-k .v, .ctot, .otv').forEach(function(el){
+      var tx = (el.textContent||'').trim();
+      var neg = /^-|^R\$\s*-|^−/.test(tx);
+      if(neg !== el.classList.contains('neg')) el.classList.toggle('neg', neg);
+    });
+  }
+  try{
+    new MutationObserver(function(){ if(!t) t = setTimeout(marca, 120); })
+      .observe(document.body, {childList:true, subtree:true, characterData:true});
+  }catch(e){}
+})();
 
 </script>
 </body>
