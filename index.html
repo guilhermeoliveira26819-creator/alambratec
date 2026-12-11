@@ -949,12 +949,13 @@ label{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500}
 .rex-dre-l em{font-style:normal;color:var(--text3);font-size:11px;margin-left:6px}
 .rex-dre-l b{font-weight:600;color:var(--text);white-space:nowrap}
 .rex-dre-l.f{color:var(--text);font-weight:600}
-.rex-dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rex-dupla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rex-dupla > div{min-width:0}
 .rex-mini{font-size:11.5px;color:var(--text3);margin-bottom:6px}
 .rex-li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)}
-.rex-li span{color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rex-li span{flex:1;color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rex-li em{font-style:normal;color:var(--text3);font-size:10.5px;margin-left:6px}
-.rex-li b{font-weight:600;white-space:nowrap}
+.rex-li b{font-weight:600;white-space:nowrap;flex-shrink:0}
 @media(max-width:800px){.rex-dupla{grid-template-columns:1fr}}
 
 </style>
@@ -16387,7 +16388,8 @@ rRelExec = function(){
   }); });
   var produtos = Object.keys(prod).map(function(k){ return prod[k]; }).filter(function(p){ return p.custo > 0.5 || p.qtd > 0; }).sort(function(a,b){ return b.custo-a.custo; });
   // vendas sem obra (recebidos que não estão ligados a nenhuma obra)
-  var avulsas = recs.filter(function(r){ return !(r.obraId || r.obraRef); });
+  var avulsas = recs.filter(function(r){ return !(r.obraId || r.obraRef) && !r.naoOperacional; });
+  var outrasEnt = recs.filter(function(r){ return !!r.naoOperacional; });
   // orçamentos
   var orcs = (db.orcamentos||[]).filter(function(o){ return noPer(o.data); });
   var oEnv = orcs.filter(function(o){ return o.status && o.status!=='rascunho'; }), oAp = orcs.filter(function(o){ return o.status==='aprovado'; });
@@ -16470,6 +16472,12 @@ rRelExec = function(){
       '</tbody></table></div></div>';
   }
 
+  if(outrasEnt.length){
+    h += '<div class="ceo-chart rex-c rex-tab"><div class="rex-ct"><b>Outras entradas</b><span>dinheiro que entrou e não é venda (ex.: venda de veículo) · '+fmt(ceoSoma(outrasEnt))+'</span></div>'+
+      '<div class="tw"><table><thead><tr><th>Data</th><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>'+
+      outrasEnt.map(function(r){ return '<tr><td>'+fd(r.dataRec||r.data)+'</td><td class="tb">'+esc((r.cliente||'').trim()+(r.desc?' · '+r.desc:''))+'</td><td class="r tm">'+fmt(r.valor)+'</td></tr>'; }).join('')+
+      '</tbody></table></div></div>';
+  }
   // ── 2. Resultado (DRE) ──
   var linha = function(l, v, forte, cls, sub){ return '<div class="rex-dre-l'+(forte?' f':'')+'"><span>'+l+(sub?'<em>'+sub+'</em>':'')+'</span><b class="'+(cls||'')+'">'+fmt(v)+'</b></div>'; };
   h += '<div class="rex-sec">Resultado (DRE)</div><div class="rex-grid">';
